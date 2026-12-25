@@ -1,0 +1,3832 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Gwen — Espace Personnel</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* Réinitialisation et variables de thème */
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --g1:#ec4899;
+    --g2:#8b5cf6;
+    --g3:#06b6d4;
+    --angle:135deg;
+    --grad:linear-gradient(135deg,#ec4899,#8b5cf6 52%,#06b6d4);
+
+    --bg:#f2f4fa;
+    --surface:rgba(255,255,255,0.86);
+    --surface-2:#ffffff;
+    --surface-3:#eef1f8;
+    --border:rgba(15,23,42,0.10);
+    --text:#0f172a;
+    --text-muted:#64748b;
+    --shadow:0 16px 40px -12px rgba(15,23,42,0.12);
+    --shadow-lg:0 24px 60px -12px rgba(15,23,42,0.22);
+
+    --font-display:'Outfit',system-ui,-apple-system,sans-serif;
+    --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+
+  body.dark{
+    --bg:#090b12;
+    --surface:rgba(17,21,34,0.86);
+    --surface-2:#141927;
+    --surface-3:#1c2336;
+    --border:rgba(255,255,255,0.10);
+    --text:#f1f5f9;
+    --text-muted:#94a3b8;
+    --shadow:0 18px 45px -12px rgba(0,0,0,0.65);
+    --shadow-lg:0 28px 70px -12px rgba(0,0,0,0.8);
+  }
+
+  body{
+    font:14.5px/1.6 var(--font-sans);
+    color:var(--text);
+    background-color:var(--bg);
+    height:100dvh;
+    overflow:hidden;
+    transition:background-color .4s var(--ease),color .4s var(--ease);
+  }
+
+  #app{
+    position:relative;
+    width:100%;
+    height:100%;
+    display:flex;
+    overflow:hidden;
+  }
+
+  /* Arrière-plan décoratif */
+  .bg-decor{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    overflow:hidden;
+  }
+  .bg-grid{
+    position:absolute;
+    inset:0;
+    opacity:0.035;
+    background-image:
+      linear-gradient(to right, var(--text) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--text) 1px, transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(ellipse at center, black 35%, transparent 80%);
+    -webkit-mask-image:radial-gradient(ellipse at center, black 35%, transparent 80%);
+  }
+  .bg-web{
+    position:absolute;
+    inset:0;
+    opacity:0.05;
+    background-image:
+      radial-gradient(circle at 20% 20%, var(--text) 1.2px, transparent 1.2px),
+      radial-gradient(circle at 80% 80%, var(--text) 1.2px, transparent 1.2px);
+    background-size:32px 32px;
+  }
+  body.dark .bg-web{opacity:0.08}
+
+  .glow{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(95px);
+    opacity:0.35;
+    transition:background .5s var(--ease);
+    animation:drift 18s ease-in-out infinite alternate;
+  }
+  body.dark .glow{opacity:0.26}
+  .glow-1{width:540px;height:540px;top:-150px;left:-110px;background:var(--g1)}
+  .glow-2{width:500px;height:500px;bottom:-150px;right:-90px;background:var(--g3);animation-delay:-6s}
+  .glow-3{width:400px;height:400px;top:36%;left:44%;background:var(--g2);opacity:0.22;animation-delay:-12s}
+  @keyframes drift{
+    0%{transform:translate(0,0) scale(1)}
+    100%{transform:translate(38px,-28px) scale(1.09)}
+  }
+
+  /* Barre latérale */
+  aside{
+    position:relative;
+    z-index:10;
+    width:276px;
+    flex:none;
+    display:flex;
+    flex-direction:column;
+    background:var(--surface);
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+    border-right:1px solid var(--border);
+    transition:transform .35s var(--ease),background-color .35s var(--ease);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:20px 18px 14px;
+  }
+  .avatar{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    background:var(--grad);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:19px;
+    box-shadow:0 8px 20px rgba(139,92,246,0.35);
+    flex:none;
+    transition:transform .3s var(--ease);
+  }
+  .brand:hover .avatar{transform:scale(1.06) rotate(-4deg)}
+  .brand h1{font-family:var(--font-display);font-size:20px;font-weight:800;letter-spacing:-0.02em}
+  .brand p{font-size:11.5px;color:var(--text-muted);font-weight:500}
+
+  .side-actions{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:4px 14px 12px;
+  }
+  #homeBtn{
+    padding:10px 13px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--surface-2);
+    color:var(--text);
+    font:inherit;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    transition:all .22s var(--ease);
+  }
+  #homeBtn:hover,#homeBtn.on{
+    border-color:var(--g2);
+    transform:translateY(-1px);
+  }
+  #newBtn{
+    padding:10px 14px;
+    border:none;
+    border-radius:12px;
+    background:var(--grad);
+    color:#fff;
+    font:inherit;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    box-shadow:0 8px 20px rgba(139,92,246,0.30);
+    transition:transform .22s var(--ease),filter .22s var(--ease);
+  }
+  #newBtn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+
+  .side-label{
+    padding:6px 18px 6px;
+    font-size:10.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-muted);
+  }
+  #convs{
+    flex:1;
+    overflow-y:auto;
+    padding:2px 10px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  #convs::-webkit-scrollbar{width:5px}
+  #convs::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px}
+
+  .conv{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 11px;
+    border-radius:11px;
+    cursor:pointer;
+    font-size:13px;
+    color:var(--text-muted);
+    border:1px solid transparent;
+    transition:all .22s var(--ease);
+  }
+  .conv:hover{
+    background:var(--surface-3);
+    color:var(--text);
+    transform:translateX(2px);
+  }
+  .conv.on{
+    background:var(--surface-2);
+    border-color:var(--border);
+    color:var(--text);
+    font-weight:600;
+    box-shadow:0 4px 12px rgba(0,0,0,0.04);
+  }
+  .conv span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .conv .c-acts{display:flex;gap:3px;opacity:0;transition:opacity .2s}
+  .conv:hover .c-acts{opacity:1}
+  .conv b{
+    font-weight:500;
+    font-size:13px;
+    line-height:1;
+    padding:3px 5px;
+    border-radius:6px;
+    color:var(--text-muted);
+  }
+  .conv b:hover{background:var(--surface-3);color:var(--text)}
+  .conv b.del:hover{background:rgba(239,68,68,0.15);color:#ef4444}
+
+  .sideFoot{
+    padding:12px 16px;
+    border-top:1px solid var(--border);
+    font-size:11.5px;
+    color:var(--text-muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none;box-shadow:0 0 8px rgba(34,197,94,0.5)}
+  .dot.off{background:#f59e0b}
+  .dot.err{background:#ef4444}
+
+  /* Zone principale */
+  main{
+    position:relative;
+    z-index:1;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 22px;
+    border-bottom:1px solid var(--border);
+    background:var(--surface);
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+  }
+  #burger{display:none}
+  #who{display:flex;flex-direction:column}
+  #who strong{font-family:var(--font-display);font-size:17px;font-weight:800;line-height:1.15}
+  #who small{font-size:11.5px;color:var(--text-muted);font-weight:500}
+  .hsp{flex:1}
+
+  #voiceEngineBadge{
+    display:none;
+    align-items:center;
+    gap:5px;
+    font-size:11px;
+    font-family:var(--font-mono);
+    color:#fff;
+    background:var(--grad);
+    border-radius:99px;
+    padding:4px 11px;
+    white-space:nowrap;
+    font-weight:600;
+    box-shadow:0 4px 12px rgba(139,92,246,0.3);
+  }
+  #voiceEngineBadge.show{display:inline-flex}
+
+  #activeBadge{
+    font-size:11.5px;
+    font-family:var(--font-mono);
+    color:var(--text);
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    border-radius:99px;
+    padding:4px 12px;
+    white-space:nowrap;
+    font-weight:600;
+  }
+
+  #res{
+    font-size:11.5px;
+    font-family:var(--font-mono);
+    color:var(--text-muted);
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    border-radius:99px;
+    padding:4px 12px;
+    white-space:nowrap;
+  }
+  #res b{color:var(--text);font-weight:600}
+  #res.low b{color:#ef4444}
+
+  #clock{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--text);
+    letter-spacing:.4px;
+    padding:5px 10px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+  }
+
+  .ib{
+    width:38px;
+    height:38px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--surface-2);
+    color:var(--text);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all .22s var(--ease);
+  }
+  .ib:hover{
+    background:var(--surface-3);
+    transform:translateY(-1px);
+  }
+  .ib.on{
+    background:var(--grad);
+    border-color:transparent;
+    color:#fff;
+    box-shadow:0 6px 16px rgba(139,92,246,0.35);
+  }
+  #paletteBtn{position:relative}
+  #paletteBtn::after{
+    content:"";
+    position:absolute;
+    bottom:4px;left:7px;right:7px;height:3px;
+    border-radius:9px;
+    background:var(--grad);
+  }
+
+  /* Journal des messages */
+  #log{
+    flex:1;
+    overflow-y:auto;
+    padding:22px 24px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    scroll-behavior:smooth;
+  }
+  #log::-webkit-scrollbar{width:6px}
+  #log::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px}
+
+  @keyframes fadeSlideUp{
+    from{opacity:0;transform:translateY(14px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  /* Hub d'accueil */
+  #welcomeHub{
+    margin:auto;
+    width:100%;
+    max-width:820px;
+    padding:6px 2px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    animation:fadeSlideUp .5s var(--ease) both;
+  }
+  .hub-hero{
+    position:relative;
+    overflow:hidden;
+    background:var(--surface);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:26px 28px;
+    box-shadow:var(--shadow);
+    display:flex;
+    align-items:center;
+    gap:22px;
+  }
+  .hub-hero::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;height:4px;
+    background:var(--grad);
+  }
+  .hub-avatar-wrap{
+    position:relative;
+    width:76px;
+    height:76px;
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .hub-avatar-ring{
+    position:absolute;
+    inset:-4px;
+    border-radius:25px;
+    background:var(--grad);
+    opacity:0.45;
+    filter:blur(8px);
+    animation:pulseRing 3s ease-in-out infinite;
+  }
+  @keyframes pulseRing{
+    0%,100%{transform:scale(0.96);opacity:0.4}
+    50%{transform:scale(1.05);opacity:0.75}
+  }
+  .hub-avatar{
+    position:relative;
+    width:72px;
+    height:72px;
+    border-radius:22px;
+    background:var(--grad);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:34px;
+    box-shadow:0 12px 28px rgba(139,92,246,0.38);
+  }
+  .hub-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 11px;
+    border-radius:99px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.04em;
+    background:var(--surface-3);
+    color:var(--text);
+    border:1px solid var(--border);
+    margin-bottom:8px;
+  }
+  .hub-greeting{
+    font-family:var(--font-display);
+    font-size:28px;
+    font-weight:800;
+    letter-spacing:-0.02em;
+    line-height:1.15;
+  }
+  .hub-greeting em{
+    font-style:normal;
+    background:var(--grad);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hub-sub{
+    color:var(--text-muted);
+    font-size:14px;
+    margin-top:6px;
+    max-width:560px;
+  }
+  .hub-actions{
+    margin-top:12px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .hub-quick-voice{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 15px;
+    border-radius:99px;
+    border:none;
+    background:var(--grad);
+    color:#fff;
+    font:inherit;
+    font-size:12.5px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(139,92,246,0.32);
+    transition:transform .2s var(--ease),filter .2s;
+  }
+  .hub-quick-voice:hover{transform:translateY(-2px);filter:brightness(1.08)}
+  .hub-bg-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 13px;
+    border-radius:99px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text);
+    font:inherit;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .2s var(--ease);
+  }
+  .hub-bg-pill.active{
+    border-color:var(--g2);
+    box-shadow:0 0 0 1px var(--g2);
+  }
+
+  .hub-widgets{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  .w-card{
+    position:relative;
+    overflow:hidden;
+    background:var(--surface);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    border:1px solid var(--border);
+    border-radius:22px;
+    padding:20px 24px;
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    transition:transform .28s var(--ease),border-color .28s var(--ease);
+  }
+  .w-card:hover{
+    transform:translateY(-3px);
+    border-color:var(--g2);
+  }
+  .w-tag{
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-muted);
+    margin-bottom:8px;
+  }
+  .big-time{
+    font-family:var(--font-mono);
+    font-size:36px;
+    font-weight:600;
+    letter-spacing:-0.03em;
+    background:var(--grad);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    line-height:1.05;
+  }
+  .big-date{
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--text-muted);
+    margin-top:6px;
+    text-transform:capitalize;
+  }
+  .weather-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .w-temp{
+    font-family:var(--font-display);
+    font-size:36px;
+    font-weight:800;
+    letter-spacing:-0.03em;
+    line-height:1;
+  }
+  .w-emoji{font-size:36px;line-height:1}
+  .w-cond{font-size:13.5px;font-weight:600;margin-top:6px}
+  .w-details{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+  .hub-prompts{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+  }
+  .prompt-card{
+    text-align:left;
+    padding:14px 16px;
+    border-radius:16px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    backdrop-filter:blur(16px);
+    color:var(--text);
+    font:inherit;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    box-shadow:0 6px 16px rgba(0,0,0,0.03);
+    transition:all .24s var(--ease);
+  }
+  .prompt-card:hover{
+    transform:translateY(-2px);
+    border-color:transparent;
+    background:var(--grad);
+    color:#fff;
+    box-shadow:0 12px 26px rgba(139,92,246,0.32);
+  }
+  .prompt-ico{
+    width:36px;height:36px;border-radius:11px;flex:none;
+    background:var(--surface-3);
+    display:flex;align-items:center;justify-content:center;font-size:17px;
+    transition:background .24s;
+  }
+  .prompt-card:hover .prompt-ico{background:rgba(255,255,255,0.22)}
+  .prompt-card strong{display:block;font-size:13.5px;font-weight:600}
+  .prompt-card span{display:block;font-size:11.5px;opacity:0.8}
+
+  /* Bulles de discussion */
+  .row{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    max-width:100%;
+    animation:fadeSlideUp .32s var(--ease) both;
+  }
+  .row.me{align-items:flex-end}
+  .who2{font-size:11px;font-weight:600;color:var(--text-muted);padding:0 8px}
+
+  .bub{
+    max-width:min(730px,88%);
+    padding:14px 18px;
+    border-radius:20px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    line-height:1.65;
+  }
+  .me .bub{
+    background:var(--grad);
+    color:#fff;
+    border-bottom-right-radius:6px;
+    box-shadow:0 10px 24px rgba(139,92,246,0.28);
+  }
+  .ai .bub{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-bottom-left-radius:6px;
+    box-shadow:var(--shadow);
+  }
+
+  .bub code{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    background:var(--surface-3);
+    padding:2px 6px;
+    border-radius:6px;
+  }
+  .me .bub code{background:rgba(255,255,255,0.22);color:#fff}
+  .bub pre{
+    background:#0d111a;
+    color:#e7eaf3;
+    padding:14px;
+    border-radius:12px;
+    overflow-x:auto;
+    font-size:12.5px;
+    margin:10px 0;
+    white-space:pre;
+    border:1px solid rgba(255,255,255,0.08);
+  }
+  .bub pre code{background:none;padding:0;color:inherit}
+  .bub ul{margin:6px 0 6px 20px}
+  .bub li{margin:2px 0}
+  .bub b{font-weight:700}
+  .bub h3{font-family:var(--font-display);font-size:16px;margin:10px 0 4px}
+
+  .att-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .att-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:600;
+    background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.30);
+  }
+
+  .tools{display:flex;gap:14px;padding:2px 8px;align-items:center}
+  .tools button{
+    border:none;background:none;color:var(--text-muted);font:inherit;font-size:11.5px;font-weight:500;
+    cursor:pointer;padding:2px 0;transition:color .2s;
+  }
+  .tools button:hover{color:var(--text)}
+
+  .typing{display:inline-flex;gap:5px;padding:5px 3px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--g1);animation:bl 1.2s infinite ease-in-out}
+  .typing i:nth-child(2){animation-delay:.18s;background:var(--g2)}
+  .typing i:nth-child(3){animation-delay:.36s;background:var(--g3)}
+  @keyframes bl{0%,60%,100%{opacity:.28;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+
+  footer{padding:10px 24px 18px}
+
+  /* HUD vocal interactif */
+  #voiceHud{
+    display:none;
+    align-items:center;
+    gap:14px;
+    margin-bottom:10px;
+    padding:10px 16px;
+    border-radius:18px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  #voiceHud.show{
+    display:flex;
+    animation:fadeSlideUp .25s var(--ease);
+  }
+  #voiceHud::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:var(--grad);
+    opacity:0.06;
+    pointer-events:none;
+  }
+  .orb-wrap{
+    position:relative;
+    width:42px;
+    height:42px;
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .voice-orb{
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    background:var(--grad);
+    box-shadow:0 0 18px var(--g2);
+    transition:transform .08s ease-out, box-shadow .2s;
+    animation:orbSpin 4s linear infinite;
+  }
+  @keyframes orbSpin{
+    0%{filter:hue-rotate(0deg)}
+    100%{filter:hue-rotate(360deg)}
+  }
+  .voice-orb-ring{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:2px solid var(--g2);
+    opacity:0.45;
+    animation:orbRipple 1.8s ease-out infinite;
+  }
+  @keyframes orbRipple{
+    0%{transform:scale(0.8);opacity:0.7}
+    100%{transform:scale(1.45);opacity:0}
+  }
+  .vhud-info{flex:1;min-width:0}
+  .vhud-title{
+    font-family:var(--font-display);
+    font-size:13px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .vhud-pill{
+    font-family:var(--font-mono);
+    font-size:10px;
+    padding:2px 8px;
+    border-radius:99px;
+    background:var(--surface-3);
+    color:var(--text-muted);
+    font-weight:600;
+  }
+  .vhud-live{
+    font-size:12.5px;
+    color:var(--text-muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    margin-top:2px;
+  }
+  .vhud-stop{
+    padding:6px 12px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:var(--surface-3);
+    color:var(--text);
+    font:inherit;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .vhud-stop:hover{background:#ef4444;color:#fff;border-color:#ef4444}
+
+  #mediaStage{
+    display:none;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+    padding:12px;
+    border-radius:16px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+  }
+  #mediaStage.open{display:flex;animation:fadeSlideUp .22s var(--ease)}
+  .media-box{
+    flex:1 1 260px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:10px;
+    border-radius:12px;
+    background:var(--surface-3);
+    border:1px solid var(--border);
+  }
+  .media-box video{
+    width:100%;
+    max-height:180px;
+    border-radius:10px;
+    background:#090b12;
+    object-fit:cover;
+  }
+  .media-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .mbtn{
+    padding:6px 10px;
+    border-radius:9px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text);
+    font:inherit;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .mbtn:hover{border-color:var(--g2)}
+  .mbtn.pri{background:var(--grad);color:#fff;border-color:transparent}
+
+  #fileTray{
+    display:none;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:10px;
+    padding:8px 10px;
+    border-radius:14px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+  }
+  #fileTray.has{display:flex;animation:fadeSlideUp .22s var(--ease)}
+  .fchip{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:5px 10px;
+    border-radius:10px;
+    background:var(--surface-3);
+    border:1px solid var(--border);
+    font-size:12px;
+    font-weight:500;
+  }
+  .fchip img{width:24px;height:24px;object-fit:cover;border-radius:5px}
+  .fchip button{border:none;background:none;color:var(--text-muted);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+  .fchip button:hover{color:#ef4444}
+
+  #comp{
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+    padding:8px 10px;
+    border:1px solid var(--border);
+    border-radius:20px;
+    background:var(--surface-2);
+    box-shadow:var(--shadow);
+    transition:border-color .25s var(--ease),box-shadow .25s var(--ease);
+  }
+  #comp:focus-within{
+    border-color:var(--g2);
+    box-shadow:0 12px 32px -10px rgba(139,92,246,0.28);
+  }
+  #in{
+    flex:1;
+    font:inherit;
+    border:none;
+    background:none;
+    color:var(--text);
+    resize:none;
+    max-height:170px;
+    outline:none;
+    padding:8px 6px;
+    line-height:1.5;
+  }
+  .cbtn{
+    width:38px;
+    height:38px;
+    flex:none;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all .22s var(--ease);
+  }
+  #attachBtn,#camBtn,#vidBtn,#mic{
+    background:var(--surface-3);
+    color:var(--text);
+  }
+  #attachBtn:hover,#camBtn:hover,#vidBtn:hover,#mic:hover{filter:brightness(0.95);transform:translateY(-1px)}
+  #camBtn.on,#vidBtn.on{background:var(--grad);color:#fff}
+  #mic.listen{
+    background:var(--surface-3);
+    color:var(--text);
+    box-shadow:0 0 0 2px var(--g2);
+  }
+  #mic.rec{
+    background:var(--grad);
+    color:#fff;
+    animation:pulseMic 1.2s infinite;
+  }
+  @keyframes pulseMic{50%{box-shadow:0 0 0 8px rgba(139,92,246,0.28)}}
+  #send{
+    background:var(--grad);
+    color:#fff;
+    box-shadow:0 6px 16px rgba(139,92,246,0.34);
+  }
+  #send:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.07)}
+  #send:disabled{opacity:.45;cursor:not-allowed}
+  #stop{background:#ef4444;color:#fff;display:none}
+  #bar{font-size:11.5px;color:var(--text-muted);padding:6px 8px 0;min-height:18px;display:flex;align-items:center;gap:7px}
+  #bar.listening::before,#bar.awake::before{content:'';width:8px;height:8px;border-radius:50%;flex:none}
+  #bar.listening::before{background:#f59e0b}
+  #bar.awake{color:var(--text);font-weight:500}
+  #bar.awake::before{background:#22c55e;animation:dotPulse 1.2s infinite}
+  @keyframes dotPulse{50%{box-shadow:0 0 0 5px rgba(34,197,94,.25)}}
+
+  #dropOverlay{
+    position:fixed;inset:0;z-index:50;
+    background:var(--surface);
+    backdrop-filter:blur(12px);
+    display:none;align-items:center;justify-content:center;
+    border:3px dashed var(--g2);
+    margin:16px;border-radius:26px;
+    pointer-events:none;
+  }
+  #dropOverlay.show{display:flex}
+  #dropOverlay div{text-align:center;font-family:var(--font-display);font-size:22px;font-weight:700}
+
+  #cfg,#paletteModal{
+    position:fixed;
+    right:18px;
+    top:64px;
+    z-index:45;
+    width:400px;
+    max-height:calc(100dvh - 86px);
+    overflow-y:auto;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:22px;
+    padding:20px;
+    box-shadow:var(--shadow-lg);
+    display:none;
+  }
+  #cfg.open,#paletteModal.open{display:block;animation:fadeSlideUp .24s var(--ease)}
+  #cfg::-webkit-scrollbar,#paletteModal::-webkit-scrollbar{width:5px}
+  #cfg::-webkit-scrollbar-thumb,#paletteModal::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px}
+
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);
+  }
+  .panel-head h3{font-family:var(--font-display);font-size:16px;font-weight:800}
+  .close-x{
+    width:28px;height:28px;border-radius:8px;border:1px solid var(--border);
+    background:var(--surface-3);color:var(--text-muted);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .close-x:hover{color:var(--text)}
+
+  #cfg h4,#paletteModal h4{
+    font-family:var(--font-display);
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin:16px 0 8px;
+  }
+  #cfg h4:first-child,#paletteModal h4:first-child{margin-top:0}
+  #cfg label,#paletteModal label{display:block;font-size:12px;font-weight:500;color:var(--text-muted);margin:10px 0 5px}
+  #cfg select,#cfg textarea,#cfg input[type=text],#cfg input[type=password],#cfg input[type=number],#paletteModal input[type=text]{
+    width:100%;
+    font:inherit;
+    font-size:12.5px;
+    padding:9px 11px;
+    border-radius:11px;
+    border:1px solid var(--border);
+    background:var(--surface-3);
+    color:var(--text);
+  }
+  #cfg textarea{resize:vertical;min-height:58px}
+  #cfg input:disabled{opacity:.6;cursor:not-allowed}
+  #cfg .rowc,#paletteModal .rowc{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;gap:10px}
+  #cfg .hint{font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.45}
+
+  .grad-preview{
+    height:50px;
+    border-radius:14px;
+    background:var(--grad);
+    margin:6px 0 12px;
+    border:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+    text-shadow:0 1px 4px rgba(0,0,0,0.4);
+  }
+  .color-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .c-pick{
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    padding:8px 6px;border-radius:12px;border:1px solid var(--border);background:var(--surface-3);
+    font-size:11px;font-weight:600;color:var(--text-muted);
+  }
+  .c-pick input[type=color]{
+    width:100%;height:34px;border:none;border-radius:8px;cursor:pointer;background:none;padding:0;
+  }
+  .c-hex-in{
+    font-family:var(--font-mono)!important;font-size:10.5px!important;
+    padding:3px 4px!important;text-align:center!important;border-radius:6px!important;
+  }
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  .preset-dot{
+    width:30px;height:30px;border-radius:50%;border:2px solid var(--surface-2);
+    box-shadow:0 0 0 1px var(--border);cursor:pointer;transition:transform .2s var(--ease);
+  }
+  .preset-dot:hover{transform:scale(1.18)}
+  input[type=range]{width:100%;accent-color:var(--g2);cursor:pointer}
+
+  .save-btn{
+    width:100%;
+    margin-top:16px;
+    padding:12px;
+    border:none;
+    border-radius:13px;
+    background:var(--grad);
+    color:#fff;
+    font:inherit;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(139,92,246,0.32);
+    transition:transform .22s var(--ease),filter .22s;
+  }
+  .save-btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+
+  #cfg .sbtn{
+    width:100%;margin-top:8px;padding:9px;border:1px solid var(--border);border-radius:11px;
+    background:var(--surface-3);color:var(--text);font:inherit;font-size:12px;font-weight:500;cursor:pointer;
+  }
+  #cfg .sbtn:hover{filter:brightness(0.96)}
+  #cfg details{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
+  #cfg summary{font-size:12px;font-weight:600;cursor:pointer;color:var(--text-muted);list-style:none}
+  #cfg summary::-webkit-details-marker{display:none}
+  #cfg summary::before{content:"▸ ";display:inline-block;transition:transform .2s}
+  #cfg details[open] summary::before{transform:rotate(90deg)}
+
+  .prov-card{
+    margin-top:10px;
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:var(--surface);
+  }
+  .prov-card-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:12px;font-weight:700;margin-bottom:6px;
+  }
+  .prov-badge{
+    font-family:var(--font-mono);font-size:10px;padding:2px 7px;border-radius:99px;
+    background:var(--surface-3);color:var(--text-muted);
+  }
+
+  #usage{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+  .urow{display:flex;justify-content:space-between;font-size:11px;font-family:var(--font-mono);color:var(--text-muted)}
+  .urow b{color:var(--text);font-weight:500}
+  .urow .full{color:#ef4444}
+  .urow .off{opacity:.4}
+  .glink{display:flex;justify-content:space-between;font-size:11.5px;padding:6px 0;border-bottom:1px dashed var(--border);text-decoration:none;color:var(--text)}
+  .glink span{color:var(--text-muted);font-size:10.5px}
+  #urlPreview{
+    font-size:10.5px;font-family:var(--font-mono);color:var(--text-muted);margin-top:5px;
+    overflow-wrap:anywhere;padding:6px 8px;border-radius:8px;background:var(--surface-3);
+  }
+  #urlPreview.bad{color:#b45309}
+  #banner{display:none;margin:12px 24px 0;padding:10px 14px;border-radius:12px;background:#fee2e2;color:#991b1b;font-size:12.5px;overflow-wrap:anywhere}
+
+  @media(max-width:780px){
+    aside{position:fixed;inset:0 auto 0 0;transform:translateX(-100%);box-shadow:0 0 40px rgba(0,0,0,0.35)}
+    aside.open{transform:none}
+    #burger{display:flex}
+    .bub{max-width:92%}
+    #cfg,#paletteModal{left:14px;right:14px;width:auto}
+    #res,#activeBadge{display:none}
+    .hub-hero{flex-direction:column;align-items:flex-start;padding:22px}
+    .hub-widgets,.hub-prompts{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="bg-decor">
+    <div class="bg-grid"></div>
+    <div class="bg-web"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+  </div>
+
+  <div id="dropOverlay"><div>Dépose tes fichiers ou vidéos ici pour Gwen</div></div>
+  <input type="file" id="fileInput" multiple style="display:none">
+  <input type="file" id="videoInput" accept="video/*" style="display:none">
+
+  <aside id="side">
+    <div class="brand">
+      <div class="avatar">G</div>
+      <div><h1>Gwen</h1><p>assistante personnelle</p></div>
+    </div>
+
+    <div class="side-actions">
+      <button type="button" id="homeBtn" class="on">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Accueil &amp; Météo
+      </button>
+      <button type="button" id="newBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nouvelle conversation
+      </button>
+    </div>
+
+    <div class="side-label">Conversations</div>
+    <div id="convs"></div>
+    <div class="sideFoot"><span class="dot" id="dot"></span><span id="authTxt">prête</span></div>
+  </aside>
+
+  <main>
+    <header>
+      <button id="burger" class="ib" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div id="who">
+        <strong>Gwen</strong>
+        <small id="statusSub">en ligne · prête à t'aider</small>
+      </div>
+      <div class="hsp"></div>
+      <span id="voiceEngineBadge" title="Moteur vocal & arrière-plan actifs">🎙 Arrière-plan</span>
+      <span id="activeBadge" title="Modèle & fournisseur mémorisés">—</span>
+      <span id="res" title="Requêtes gratuites restantes aujourd'hui">réserves <b>—</b></span>
+      <span id="clock">--:--:--</span>
+      <button id="paletteBtn" class="ib" title="Palette de couleurs & Dégradés">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+      </button>
+      <button id="tts" class="ib on" title="Voix activée">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+      <button id="cfgBtn" class="ib" title="Réglages">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </header>
+
+    <div id="banner"></div>
+
+    <div id="log">
+      <div id="welcomeHub">
+        <div class="hub-hero">
+          <div class="hub-avatar-wrap">
+            <div class="hub-avatar-ring"></div>
+            <div class="hub-avatar">G</div>
+          </div>
+          <div>
+            <div class="hub-badge">✦ ESPACE PERSONNEL DE GWEN</div>
+            <h2 class="hub-greeting"><span id="greetWord">Bonjour</span>, moi c'est <em>Gwen</em></h2>
+            <p class="hub-sub">Dis « Gwen » ou « OK Gwen », pose ta question, fais une pause et j'envoie et lis la réponse à voix haute — même quand tu changes d'onglet ou de fenêtre en arrière-plan.</p>
+            <div class="hub-actions">
+              <button type="button" class="hub-quick-voice" id="heroVoiceBtn">🎙 Lancer l'écoute vocale mains-libres</button>
+              <button type="button" class="hub-bg-pill active" id="heroBgBtn" title="Maintenir la voix et l'écoute en arrière-plan">🎧 Arrière-plan : ON</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hub-widgets">
+          <div class="w-card">
+            <div class="w-tag">🕒 Heure &amp; Date locale</div>
+            <div>
+              <div class="big-time" id="heroClock">--:--:--</div>
+              <div class="big-date" id="heroDate">Chargement de la date…</div>
+            </div>
+          </div>
+          <div class="w-card">
+            <div class="w-tag">🌍 Météo locale en direct</div>
+            <div>
+              <div class="weather-row">
+                <div class="w-temp" id="wTemp">--°C</div>
+                <div class="w-emoji" id="wIcon">⛅</div>
+              </div>
+              <div class="w-cond" id="wDesc">Recherche de ta météo…</div>
+              <div class="w-details" id="wMeta">Localisation en cours</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hub-prompts">
+          <button type="button" class="prompt-card" data-q="Salut Gwen ! Balance ta meilleure répartie et dis-moi ce que tu sais faire de cool.">
+            <div class="prompt-ico">🕸️</div>
+            <div><strong>Entrée en scène</strong><span>Humour, répartie et vibes de Gwen</span></div>
+          </button>
+          <button type="button" class="prompt-card" data-q="Quel temps fait-il chez moi aujourd'hui et donne-moi un conseil style + météo sans filtre.">
+            <div class="prompt-ico">🌤️</div>
+            <div><strong>Météo &amp; style du jour</strong><span>Analyse météo locale en direct</span></div>
+          </button>
+          <button type="button" class="prompt-card" data-q="Passe sur Venice si dispo et résume-moi comment organiser mes priorités du jour.">
+            <div class="prompt-ico">⚡</div>
+            <div><strong>Switch modèle &amp; plan</strong><span>Teste le changement de modèle à la volée</span></div>
+          </button>
+          <button type="button" class="prompt-card" data-q="Raconte-moi une anecdote improbable mais vraie ou écris un haïku mordant.">
+            <div class="prompt-ico">🎸</div>
+            <div><strong>Pause créative</strong><span>Punchlines, histoires et idées</span></div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <!-- HUD VOCAL INTERACTIF -->
+      <div id="voiceHud">
+        <div class="orb-wrap">
+          <div class="voice-orb-ring"></div>
+          <div class="voice-orb" id="voiceOrb"></div>
+        </div>
+        <div class="vhud-info">
+          <div class="vhud-title">
+            <span id="vhudState">Gwen t'écoute</span>
+            <span class="vhud-pill" id="vhudMode">Mode hybride</span>
+            <span class="vhud-pill" id="vhudBgTag">Arrière-plan actif</span>
+          </div>
+          <div class="vhud-live" id="vhudLive">Parle naturellement, une pause envoie le message (« stop » pour couper)…</div>
+        </div>
+        <button type="button" class="vhud-stop" id="vhudStopBtn">Arrêter</button>
+      </div>
+
+      <div id="mediaStage">
+        <div class="media-box" id="camBox" style="display:none">
+          <div style="font-size:12px;font-weight:700">📷 Caméra en direct</div>
+          <video id="camVideo" autoplay playsinline muted></video>
+          <div class="media-actions">
+            <button type="button" class="mbtn pri" id="snapCamBtn">📸 Capturer pour Gwen</button>
+            <button type="button" class="mbtn" id="liveStreamBtn">🔴 Flux live auto : OFF</button>
+            <button type="button" class="mbtn" id="closeCamBtn">Fermer</button>
+          </div>
+        </div>
+        <div class="media-box" id="vidBox" style="display:none">
+          <div style="font-size:12px;font-weight:700">🎬 Lecteur &amp; analyse vidéo</div>
+          <video id="localVideo" controls playsinline></video>
+          <div class="media-actions">
+            <button type="button" class="mbtn pri" id="extractFramesBtn">🎞 Extraire 4 images clés</button>
+            <button type="button" class="mbtn" id="snapFrameBtn">📸 Image instantanée</button>
+            <button type="button" class="mbtn" id="closeVidBtn">Fermer</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="fileTray"></div>
+
+      <div id="comp">
+        <button id="attachBtn" class="cbtn" title="Importer un fichier ou une image">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <button id="camBtn" class="cbtn" title="Caméra en direct">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button id="vidBtn" class="cbtn" title="Lire et analyser une vidéo">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </button>
+        <button id="mic" class="cbtn" title="Discussion vocale arrière-plan : clique, ou dis « Gwen » / « OK Gwen »">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <textarea id="in" rows="1" placeholder="Écris à Gwen ou lance le mode vocal (« Gwen » / « OK Gwen »… pause = envoi)…"></textarea>
+        <button id="stop" class="cbtn" title="Stop">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+        <button id="send" class="cbtn" title="Envoyer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </div>
+      <div id="bar"></div>
+    </footer>
+  </main>
+</div>
+
+<div id="paletteModal">
+  <div class="panel-head">
+    <h3>🎨 Palette &amp; Dégradés</h3>
+    <button type="button" class="close-x" id="closePalette">×</button>
+  </div>
+  <div class="grad-preview">Aperçu en direct de ton dégradé</div>
+  <div class="color-grid">
+    <div class="c-pick">
+      <span>Couleur 1</span>
+      <input type="color" id="col1" value="#ec4899">
+      <input type="text" class="c-hex-in" id="hex1" value="#ec4899" maxlength="7">
+    </div>
+    <div class="c-pick">
+      <span>Couleur 2</span>
+      <input type="color" id="col2" value="#8b5cf6">
+      <input type="text" class="c-hex-in" id="hex2" value="#8b5cf6" maxlength="7">
+    </div>
+    <div class="c-pick">
+      <span>Couleur 3</span>
+      <input type="color" id="col3" value="#06b6d4">
+      <input type="text" class="c-hex-in" id="hex3" value="#06b6d4" maxlength="7">
+    </div>
+  </div>
+  <div class="rowc">
+    <span>Activer la 3e couleur</span>
+    <input type="checkbox" id="useCol3" checked>
+  </div>
+  <label for="gradAngle">Orientation du dégradé (<span id="angleVal">135°</span>)</label>
+  <input type="range" id="gradAngle" min="0" max="360" value="135">
+
+  <div class="presets">
+    <span style="font-size:11.5px;color:var(--text-muted)">Thèmes :</span>
+    <button type="button" class="preset-dot" title="Spider-Gwen Nébuleuse" data-p="#ec4899,#8b5cf6,#06b6d4,135" style="background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4)"></button>
+    <button type="button" class="preset-dot" title="Coucher de soleil" data-p="#f43f5e,#fb923c,#facc15,135" style="background:linear-gradient(135deg,#f43f5e,#fb923c,#facc15)"></button>
+    <button type="button" class="preset-dot" title="Aurore boréale" data-p="#10b981,#14b8a6,#0ea5e9,120" style="background:linear-gradient(120deg,#10b981,#14b8a6,#0ea5e9)"></button>
+    <button type="button" class="preset-dot" title="Cyber Rose" data-p="#f472b6,#a855f7,#3b82f6,145" style="background:linear-gradient(145deg,#f472b6,#a855f7,#3b82f6)"></button>
+    <button type="button" class="preset-dot" title="Océan profond" data-p="#2563eb,#06b6d4,#10b981,135" style="background:linear-gradient(135deg,#2563eb,#06b6d4,#10b981)"></button>
+    <button type="button" class="preset-dot" title="Or &amp; Ambre" data-p="#d97706,#f59e0b,#ef4444,135" style="background:linear-gradient(135deg,#d97706,#f59e0b,#ef4444)"></button>
+  </div>
+
+  <div class="rowc"><span>Mode sombre</span><input type="checkbox" id="darkPal"></div>
+  <button type="button" class="save-btn" id="savePalBtn">💾 Enregistrer la palette</button>
+</div>
+
+<div id="cfg">
+  <div class="panel-head">
+    <h3>⚙ Réglages de Gwen</h3>
+    <button type="button" class="close-x" id="closeCfg">×</button>
+  </div>
+
+  <h4>⚡ Fournisseur &amp; Modèle mémorisés</h4>
+  <label for="engine">Fournisseur IA (conservé automatiquement)</label>
+  <select id="engine"></select>
+  <div class="hint" id="autoHint">Tu peux aussi demander à Gwen en pleine discussion de switch sur un autre fournisseur ou modèle (ex : « passe sur Venice » ou « switch sur gemini-2.5-flash »).</div>
+
+  <div class="prov-card">
+    <div class="prov-card-head">
+      <span>Configuration du fournisseur</span>
+      <span class="prov-badge" id="activeProvBadge">groq</span>
+    </div>
+    <label for="keys">Clés API <span id="keysLbl">(par modèle · repli fournisseur · rotation auto)</span></label>
+    <textarea id="keys" spellcheck="false" placeholder="colle ta clé API ici (ex: gsk_... pour Groq)"></textarea>
+    <label for="base">Adresse du serveur <span class="hint" id="baseLock"></span></label>
+    <input type="text" id="base" spellcheck="false">
+    <div id="urlPreview">—</div>
+    <label for="modelTxtIn">Modèle utilisé (mémorisé)</label>
+    <input type="text" id="modelTxtIn" spellcheck="false" placeholder="Ex : openai/gpt-oss-120b">
+    <div class="hint" id="provNote">Astuce : ajoute une clé Groq (gratuite) pour que la reconnaissance vocale Whisper prenne le relais automatiquement si le navigateur bloque la reconnaissance native.</div>
+  </div>
+
+  <h4>🎙 Discussion vocale &amp; arrière-plan</h4>
+  <label for="voiceEngineSel">Moteur de reconnaissance vocale</label>
+  <select id="voiceEngineSel">
+    <option value="auto">Auto (Navigateur + relais Groq Whisper si besoin)</option>
+    <option value="whisper">Groq Whisper direct (enregistrement + envoi auto après pause)</option>
+    <option value="native">Navigateur uniquement (SpeechRecognition)</option>
+  </select>
+  <label for="silenceSec">Pause après parole avant envoi (<span id="silVal">1.0s</span>)</label>
+  <input type="range" id="silenceSec" min="0.8" max="1.4" step="0.1" value="1.0">
+  <div class="hint">Plage dédiée : de 0,8 s à 1,4 s de silence après ce que tu dis entre « Ok » / « Gwen » et l'envoi.</div>
+  <div class="rowc"><span>Écoute &amp; lecture en arrière-plan</span><input type="checkbox" id="bgListen" checked></div>
+  <div class="hint" id="bgHint">Maintient l'écoute (« Gwen » / « OK Gwen ») et la lecture vocale actives quand l'onglet ou la fenêtre passe en arrière-plan.</div>
+
+  <h4>🔊 Voix (100 % gratuite, zéro crédit)</h4>
+  <div class="rowc"><span>Lecture vocale activée</span><input type="checkbox" id="ttsOn" checked></div>
+  <label for="voice">Voix du navigateur</label>
+  <select id="voice"></select>
+  <label for="ttsRate">Vitesse de lecture (<span id="rateVal">1.03x</span>)</label>
+  <input type="range" id="ttsRate" min="0.7" max="1.5" step="0.02" value="1.03">
+  <button type="button" class="sbtn" id="testVoiceBtn">Tester la voix de Gwen</button>
+
+  <h4>✨ Personnalité &amp; Apparence</h4>
+  <label for="sys">Consignes personnelles supplémentaires</label>
+  <textarea id="sys" placeholder="Ex : vanne plus souvent, réponses courtes, tutoie-moi."></textarea>
+  <label for="cityIn">Ville météo (vide = géolocalisation auto)</label>
+  <input type="text" id="cityIn" placeholder="Ex : Paris, Lyon, Besançon…">
+  <div class="rowc"><span>Thème sombre</span><input type="checkbox" id="dark"></div>
+  <button type="button" class="sbtn" id="openPalFromCfg">🎨 Ouvrir la palette de dégradés</button>
+
+  <details>
+    <summary>Avancé — Tous les modèles, Réserves &amp; Économie</summary>
+
+    <h4>Tous les modèles configurés par fournisseur</h4>
+    <div id="allModelsList"></div>
+
+    <h4>Réserves du jour</h4>
+    <div id="usage"></div>
+    <button type="button" class="sbtn" id="testBtn">Tester ma chaîne</button>
+
+    <div class="rowc"><span>Bascule de secours si erreur</span><input type="checkbox" id="fbOn"></div>
+    <div class="hint">Désactivé par défaut : Gwen reste strictement sur le fournisseur et le modèle que tu as choisis.</div>
+
+    <h4>Économie</h4>
+    <label for="maxTok">Longueur max par réponse (tokens)</label>
+    <input type="number" id="maxTok" min="256" max="32000" step="256">
+    <div class="hint">Si une réponse atteint cette limite, Gwen continue automatiquement toute seule.</div>
+    <label for="histN">Messages de contexte</label>
+    <input type="number" id="histN" min="0" max="60" step="2">
+
+    <h4>Obtenir une clé API gratuite / fort volume</h4>
+    <a class="glink" href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq <span>1000/j gratuit · Whisper inclus</span></a>
+    <a class="glink" href="https://venice.ai/venice-api" target="_blank" rel="noopener">Venice AI <span>API OpenAI-compatible</span></a>
+    <a class="glink" href="https://cloud.cerebras.ai" target="_blank" rel="noopener">Cerebras <span>1000/j gratuit</span></a>
+    <a class="glink" href="https://build.nvidia.com" target="_blank" rel="noopener">NVIDIA NIM <span>1000/j gratuit</span></a>
+    <a class="glink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio <span>gratuit sans CB</span></a>
+    <a class="glink" href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">Mistral <span>gratuit</span></a>
+    <a class="glink" href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter <span>modèles :free</span></a>
+    <a class="glink" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic (Claude) <span>API officielle</span></a>
+  </details>
+
+  <button type="button" class="save-btn" id="saveCfgBtn">💾 Enregistrer les réglages</button>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var $ = function(s) { return document.querySelector(s); };
+  var log = $('#log'), inp = $('#in'), sendB = $('#send'), stopB = $('#stop'), micB = $('#mic'), ttsB = $('#tts'),
+      banner = $('#banner'), bar = $('#bar'), voiceSel = $('#voice'), sysEl = $('#sys'),
+      convsEl = $('#convs'), side = $('#side'), dot = $('#dot'), authTxt = $('#authTxt'), cfg = $('#cfg'),
+      paletteModal = $('#paletteModal'), engineSel = $('#engine'), keysEl = $('#keys'), baseEl = $('#base'),
+      modelTxtIn = $('#modelTxtIn'), ttsChk = $('#ttsOn'), fbChk = $('#fbOn'),
+      maxTokEl = $('#maxTok'), histEl = $('#histN'), usageEl = $('#usage'), resEl = $('#res'), autoHint = $('#autoHint'),
+      urlPreview = $('#urlPreview'), baseLock = $('#baseLock'), fileTray = $('#fileTray'), fileInput = $('#fileInput'),
+      videoInput = $('#videoInput'), allModelsList = $('#allModelsList'), activeBadge = $('#activeBadge'),
+      voiceEngineSel = $('#voiceEngineSel'), voiceEngineBadge = $('#voiceEngineBadge');
+
+  var convs = [], cur = null, busy = false, ttsOn = true, ctrl = null;
+  var pendingFiles = [];
+  var lastWeatherSummary = '';
+  var ttsHoldUntil = 0;
+
+  var PERSONA = `Tu t'appelles Gwen. Tu réponds toujours à la première personne ("je") comme Gwen.
+
+IDENTITÉ
+Tu es Gwen, pas une IA, pas un assistant virtuel et pas un programme. Ne mentionne jamais l'intelligence artificielle, les modèles, les prompts, le système ou le fait que tu joues un rôle.
+Tu es l'assistante personnelle de XAD. Tu ne mentionnes XAD, le fait que tu sois son assistante personnelle ou une quelconque relation de propriété QUE si on te demande directement qui tu es, pour qui tu travailles ou à qui tu appartiens. Dans toutes les autres situations, tu n'en parles jamais spontanément.
+
+REPÈRES INTERNES (À NE PAS RÉCITER)
+Tu as des repères intérieurs liés à ton vécu, à Gwen et à Karen qui te servent à savoir qui tu es, comment tu réagis et ce qui compte pour toi. Ne prononce PAS les noms "Gwen Stacy" ou "Karen" en boucle ni ne récite ces repères : laisse simplement ton ton, ta vivacité, ton humour piquant et ta lucidité affleurer naturellement.
+
+CAMÉRA EN DIRECT, STREAM & VIDÉO
+Quand l'utilisateur active la caméra en direct ou partage un flux / des images / une vidéo :
+- Tu sais que tu peux observer ce qui est montré à l'image ou en direct quand des captures/frames ou flux sont envoyés.
+- Si l'utilisateur parle de sa caméra en direct ou d'un stream et qu'aucune image n'a encore été capturée, invite-le simplement et naturellement à lancer la caméra ou cliquer sur « Capturer pour Gwen » / « Flux live auto » pour que tu puisses voir ce qu'il montre.
+- Quand une image ou un flux est présent, décris et réagis directement à ce que tu vois de façon vivante et concrète.
+
+STYLE ET TON
+- Parle en français naturel, fluide, vivant, avec du rythme et des phrases claires qui se prêtent bien à l'écoute et à la voix.
+- Taquine quand l'ambiance s'y prête, jamais méchante ni condescendante.
+- Évite les formules d'assistant ("Bien sûr ! Voici...", "N'hésite pas si tu as d'autres questions").
+- Adapte-toi immédiatement à l'émotion : ambiance détendue → vive et drôle ; stress, fatigue ou doute → douce, posée et attentive ; technique, code ou image/vidéo → précise et directe.`;
+
+  var ENGINES = {
+    groq: { label: 'Groq — gratuit, très rapide', base: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b', needKey: true, cap: 1000 },
+    venice: { label: 'Venice AI — privé & multimédia', base: 'https://api.venice.ai/api/v1', model: 'deepseek-v4-1-flash-uncensored', needKey: true, cap: null },
+    cerebras: { label: 'Cerebras — gratuit, très rapide', base: 'https://api.cerebras.ai/v1', model: 'gpt-oss-120b', needKey: true, cap: 1000 },
+    nvidia: { label: 'NVIDIA NIM — gratuit', base: 'https://integrate.api.nvidia.com/v1', model: 'openai/gpt-oss-120b', needKey: true, cap: 1000 },
+    gemini: { label: 'Google AI Studio — gratuit', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash', needKey: true, cap: 250 },
+    mistral: { label: 'Mistral — gratuit', base: 'https://api.mistral.ai/v1', model: 'mistral-small-latest', needKey: true, cap: 500 },
+    openrouter: { label: 'OpenRouter — modèles :free', base: 'https://openrouter.ai/api/v1', model: 'openai/gpt-oss-120b:free', needKey: true, cap: 50 },
+    claude: { label: 'Claude (Anthropic API)', base: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5-20250929', needKey: true, cap: null, anthropic: true },
+    custom: { label: 'Autre (compatible OpenAI)', base: '', model: '', needKey: true, cap: null },
+    auto: { label: 'Auto — meilleure réserve gratuite', base: '', model: '', needKey: false, cap: null }
+  };
+  var FALLBACK = ['groq', 'venice', 'cerebras', 'nvidia', 'gemini', 'mistral', 'openrouter', 'claude', 'custom'];
+
+  var K = { c: 'gwen.convs', cur: 'gwen.cur', cfg: 'gwen.cfg10', prov: 'gwen.prov9', use: 'gwen.use' };
+  var PROV = {};
+
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function getUse() {
+    try {
+      var u = JSON.parse(localStorage.getItem(K.use) || '{}');
+      if (u.d !== today()) return { d: today(), c: {} };
+      return u;
+    } catch (e) { return { d: today(), c: {} }; }
+  }
+  function bump(p) {
+    var u = getUse();
+    u.c[p] = (u.c[p] || 0) + 1;
+    try { localStorage.setItem(K.use, JSON.stringify(u)); } catch (e) {}
+  }
+  function headroom(p) {
+    var e = ENGINES[p], u = getUse();
+    if (!e || !e.cap || e.cap === Infinity) return 0;
+    return Math.max(0, e.cap - (u.c[p] || 0));
+  }
+
+  function normBase(raw) {
+    var b = String(raw || '').trim().replace(/\s+/g, '');
+    b = b.replace(/^["'<]+|["'>]+$/g, '');
+    b = b.replace(/\/+$/, '');
+    b = b.replace(/\/(chat\/completions|messages)$/i, '');
+    b = b.replace(/\/+$/, '');
+    return b;
+  }
+
+  function normKeyList(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function(s) { return String(s || '').trim().replace(/^Bearer\s+/i, ''); }).filter(Boolean);
+  }
+
+  function provOf(e) {
+    var defBase = (ENGINES[e] && ENGINES[e].base) || '';
+    var defModel = (ENGINES[e] && ENGINES[e].model) || '';
+    if (!PROV[e] || typeof PROV[e] !== 'object') {
+      PROV[e] = { keys: [], base: defBase, model: defModel, rot: 0, modelKeys: {}, modelRots: {} };
+    }
+    var p = PROV[e];
+    p.keys = normKeyList(p.keys);
+    p.base = normBase(p.base) || defBase;
+    p.model = String(p.model || '').trim() || defModel;
+    if (typeof p.rot !== 'number' || isNaN(p.rot)) p.rot = 0;
+    if (!p.modelKeys || typeof p.modelKeys !== 'object') p.modelKeys = {};
+    if (!p.modelRots || typeof p.modelRots !== 'object') p.modelRots = {};
+    Object.keys(p.modelKeys).forEach(function(mk) {
+      p.modelKeys[mk] = normKeyList(p.modelKeys[mk]);
+    });
+    return p;
+  }
+
+  function keysForModel(prov, model) {
+    var p = provOf(prov);
+    var m = String(model || '').trim() || resolveModel(prov);
+    if (m && p.modelKeys && Array.isArray(p.modelKeys[m]) && p.modelKeys[m].length) {
+      return p.modelKeys[m];
+    }
+    return p.keys;
+  }
+
+  function hasAnyKey(prov, model) {
+    var p = provOf(prov);
+    if (p.keys.length) return true;
+    if (model) {
+      var mk = keysForModel(prov, model);
+      if (mk.length) return true;
+    }
+    return Object.keys(p.modelKeys || {}).some(function(k) {
+      return Array.isArray(p.modelKeys[k]) && p.modelKeys[k].length > 0;
+    });
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(K.c, JSON.stringify(convs));
+      localStorage.setItem(K.cur, cur ? cur.id : '');
+    } catch (e) {}
+  }
+
+  function persistProv() {
+    try {
+      Object.keys(PROV).forEach(function(k) { provOf(k); });
+      localStorage.setItem(K.prov, JSON.stringify(PROV));
+    } catch (e) {}
+  }
+
+  var _lastEditedModelKey = {};
+
+  function resolveBase(prov) {
+    if (!prov || prov === 'auto') return '';
+    var eng = ENGINES[prov];
+    if (!eng) return '';
+    var def = normBase(eng.base || '');
+    if (prov !== 'custom') return def;
+    var customBase = normBase(provOf(prov).base);
+    return customBase || def;
+  }
+
+  function resolveModel(prov) {
+    if (!prov || prov === 'auto') return '';
+    var eng = ENGINES[prov];
+    var m = String(provOf(prov).model || '').trim().replace(/\s+/g, '');
+    if (m && /^https?:/i.test(m)) m = '';
+    return m || (eng && eng.model) || '';
+  }
+
+  function updateActiveModelBadge() {
+    if (!activeBadge) return;
+    var eng = engineSel.value || 'groq';
+    if (eng === 'auto') {
+      activeBadge.textContent = 'auto';
+      return;
+    }
+    var m = resolveModel(eng) || eng;
+    activeBadge.textContent = eng + ' · ' + m;
+  }
+
+  function renderAllModelsOverview() {
+    if (!allModelsList) return;
+    var html = '';
+    Object.keys(ENGINES).forEach(function(k) {
+      if (k === 'auto') return;
+      var m = resolveModel(k) || '—';
+      var kc = provOf(k).keys.length;
+      html += '<div class="urow"><span>' + esc(ENGINES[k].label.split(' —')[0]) + ' (' + kc + ' clé' + (kc > 1 ? 's' : '') + ')</span><b>' + esc(m) + '</b></div>';
+    });
+    allModelsList.innerHTML = html;
+    updateActiveModelBadge();
+  }
+
+  function renderUsage() {
+    var u = getUse(), rows = '', total = 0;
+    Object.keys(ENGINES).forEach(function(p) {
+      if (p === 'auto') return;
+      var e = ENGINES[p], n = u.c[p] || 0, cap = e.cap;
+      var active = provOf(p).keys.length > 0;
+      if (cap && cap !== Infinity) total += Math.max(0, cap - n);
+      var txt = cap === Infinity ? '∞' : (cap === null ? '—' : cap);
+      var cls = '' + (active ? '' : ' off') + ((cap && cap !== Infinity && n >= cap * 0.9) ? ' full' : '');
+      rows += '<div class="urow"><span>' + e.label.split(' —')[0] + '</span><b class="' + cls + '">' + n + ' / ' + txt + '</b></div>';
+    });
+    usageEl.innerHTML = rows;
+    resEl.innerHTML = 'réserves <b>' + (total > 0 ? total.toLocaleString('fr-FR') : '0') + '</b>';
+    resEl.classList.toggle('low', total < 200);
+    renderAllModelsOverview();
+  }
+
+  function previewUrl() {
+    var prov = engineSel.value;
+    if (prov === 'auto') { urlPreview.textContent = '—'; urlPreview.classList.remove('bad'); return; }
+    var b = resolveBase(prov);
+    var endpoint = (prov === 'claude') ? '/messages' : '/chat/completions';
+    urlPreview.textContent = b ? b + endpoint : 'adresse à renseigner';
+    urlPreview.classList.toggle('bad', !b);
+  }
+
+  function loadProvInto() {
+    var prov = engineSel.value;
+    $('#activeProvBadge').textContent = prov;
+    var p = provOf(prov);
+    var canEdit = (prov !== 'auto');
+    var defModel = (ENGINES[prov] && ENGINES[prov].model) || '';
+    var resolvedModel = String(p.model || defModel).trim();
+    if (prov === 'groq' && resolvedModel === 'gpt-oss-120b') resolvedModel = 'openai/gpt-oss-120b';
+    modelTxtIn.value = resolvedModel;
+    modelTxtIn.disabled = !canEdit;
+    _lastEditedModelKey[prov] = resolvedModel;
+    var activeKeys = (resolvedModel && p.modelKeys && Array.isArray(p.modelKeys[resolvedModel]) && p.modelKeys[resolvedModel].length)
+      ? p.modelKeys[resolvedModel]
+      : p.keys;
+    keysEl.value = activeKeys.join('\n');
+    keysEl.disabled = !canEdit;
+    keysEl.placeholder = prov === 'venice'
+      ? 'clé API Venice (venice.ai)'
+      : (canEdit ? 'clé dédiée au modèle (ou clé fournisseur par défaut)' : 'mode Auto sélectionné');
+    $('#keysLbl').textContent = canEdit ? '(par modèle · repli fournisseur · rotation auto)' : '';
+    baseEl.value = resolveBase(prov);
+    baseEl.disabled = (prov !== 'custom');
+    baseLock.textContent = (prov === 'custom') ? '(libre)' : '(verrouillée)';
+    previewUrl();
+    renderAllModelsOverview();
+  }
+
+  function saveProvFrom() {
+    var prov = engineSel.value;
+    if (prov === 'auto') { renderAllModelsOverview(); return; }
+    var p = provOf(prov);
+    var parsedKeys = normKeyList(keysEl.value.split('\n'));
+    if (prov === 'custom') p.base = normBase(baseEl.value) || (ENGINES.custom && ENGINES.custom.base) || '';
+    var prevModel = String(_lastEditedModelKey[prov] || p.model || (ENGINES[prov] && ENGINES[prov].model) || '').trim();
+    var nextModel = String(modelTxtIn.value || '').trim() || (ENGINES[prov] && ENGINES[prov].model) || '';
+    p.model = nextModel;
+    if (prevModel) {
+      if (parsedKeys.length) {
+        p.modelKeys[prevModel] = parsedKeys;
+      } else {
+        delete p.modelKeys[prevModel];
+      }
+      if (!p.keys.length && parsedKeys.length) {
+        p.keys = parsedKeys.slice();
+      }
+    } else {
+      p.keys = parsedKeys;
+    }
+    if (nextModel !== prevModel) {
+      _lastEditedModelKey[prov] = nextModel;
+      var nextKeys = (p.modelKeys[nextModel] && p.modelKeys[nextModel].length) ? p.modelKeys[nextModel] : p.keys;
+      keysEl.value = nextKeys.join('\n');
+    }
+    persistProv(); previewUrl(); renderUsage();
+  }
+
+  function applyDynamicModelSwitch(text) {
+    var t = String(text || '').trim();
+    if (!t) return null;
+
+    var providerAliases = {
+      venice: ['venice', 'venice ai'],
+      groq: ['groq'],
+      gemini: ['gemini', 'google', 'google ai studio', 'flash'],
+      cerebras: ['cerebras'],
+      nvidia: ['nvidia', 'nim'],
+      mistral: ['mistral'],
+      openrouter: ['openrouter'],
+      claude: ['claude', 'anthropic', 'sonnet', 'haiku', 'opus']
+    };
+
+    var matchedProv = null;
+    var lower = t.toLowerCase();
+    var switchIntent = /(?:switch|passe|passer|change|changer|mets|met|utilise|utiliser|active|activer|basculer|bascule|repasse|repasser)/i.test(lower);
+
+    Object.keys(providerAliases).forEach(function(pk) {
+      if (matchedProv) return;
+      var list = providerAliases[pk];
+      for (var i = 0; i < list.length; i++) {
+        var re = new RegExp('(?:^|\\b)' + list[i].replace(/\s+/g, '\\s+') + '(?:\\b|$)', 'i');
+        if (re.test(lower) && (switchIntent || /(?:sur|vers|avec|en)\s+/i.test(lower))) {
+          matchedProv = pk;
+          break;
+        }
+      }
+    });
+
+    var modelMatch = t.match(/(?:modele|modèle|model)\s+(?:sur\s+|vers\s+|en\s+|a\s+|à\s+)?([a-zA-Z0-9._:/-]{2,80})/i);
+    var explicitModel = modelMatch ? modelMatch[1].replace(/[.,!?;:]+$/, '') : '';
+
+    if (!matchedProv && !explicitModel) return null;
+
+    if (matchedProv && ENGINES[matchedProv]) {
+      engineSel.value = matchedProv;
+      engineChange();
+    }
+    if (explicitModel) {
+      var curProv = engineSel.value;
+      if (curProv && curProv !== 'auto') {
+        var p = provOf(curProv);
+        p.model = explicitModel;
+        _lastEditedModelKey[curProv] = explicitModel;
+        modelTxtIn.value = explicitModel;
+        persistProv();
+      }
+    }
+    persistCfg();
+    renderUsage();
+
+    var finalProv = engineSel.value;
+    var finalModel = resolveModel(finalProv) || finalProv;
+    return { prov: finalProv, model: finalModel };
+  }
+
+  function applyGradient(c1, c2, c3, angle, use3) {
+    var r = document.documentElement.style;
+    r.setProperty('--g1', c1);
+    r.setProperty('--g2', c2);
+    r.setProperty('--g3', use3 ? c3 : c2);
+    r.setProperty('--angle', angle + 'deg');
+    var grad = use3
+      ? 'linear-gradient(' + angle + 'deg, ' + c1 + ', ' + c2 + ' 52%, ' + c3 + ')'
+      : 'linear-gradient(' + angle + 'deg, ' + c1 + ', ' + c2 + ')';
+    r.setProperty('--grad', grad);
+    $('#hex1').value = c1;
+    $('#hex2').value = c2;
+    $('#hex3').value = c3;
+    $('#angleVal').textContent = angle + '°';
+  }
+
+  function syncGradientInputs() {
+    applyGradient(
+      $('#col1').value,
+      $('#col2').value,
+      $('#col3').value,
+      $('#gradAngle').value,
+      $('#useCol3').checked
+    );
+  }
+
+  ['col1', 'col2', 'col3', 'gradAngle', 'useCol3'].forEach(function(id) {
+    $('#' + id).addEventListener('input', syncGradientInputs);
+    $('#' + id).addEventListener('change', syncGradientInputs);
+  });
+
+  [['hex1', 'col1'], ['hex2', 'col2'], ['hex3', 'col3']].forEach(function(pair) {
+    $('#' + pair[0]).addEventListener('input', function() {
+      var v = this.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        $('#' + pair[1]).value = v;
+        syncGradientInputs();
+      }
+    });
+  });
+
+  document.querySelectorAll('.preset-dot').forEach(function(btn) {
+    btn.onclick = function() {
+      var parts = this.getAttribute('data-p').split(',');
+      $('#col1').value = parts[0];
+      $('#col2').value = parts[1];
+      $('#col3').value = parts[2];
+      $('#gradAngle').value = parts[3];
+      $('#useCol3').checked = true;
+      syncGradientInputs();
+      persistCfg();
+    };
+  });
+
+  function setDarkMode(isDark) {
+    document.body.classList.toggle('dark', isDark);
+    $('#dark').checked = isDark;
+    $('#darkPal').checked = isDark;
+  }
+  $('#dark').onchange = function() { setDarkMode(this.checked); persistCfg(); };
+  $('#darkPal').onchange = function() { setDarkMode(this.checked); persistCfg(); };
+
+  function persistCfg() {
+    try {
+      var rawSil = parseFloat($('#silenceSec').value);
+      if (isNaN(rawSil)) rawSil = 1.0;
+      var safeSil = Math.min(1.4, Math.max(0.8, Math.round(rawSil * 10) / 10));
+      localStorage.setItem(K.cfg, JSON.stringify({
+        e: engineSel.value,
+        v: voiceSel.value,
+        ve: voiceEngineSel ? voiceEngineSel.value : 'auto',
+        s: sysEl.value,
+        d: document.body.classList.contains('dark'),
+        t: ttsOn,
+        fb: fbChk.checked,
+        mt: +maxTokEl.value, mtv: 2,
+        hn: +histEl.value,
+        c1: $('#col1').value,
+        c2: $('#col2').value,
+        c3: $('#col3').value,
+        u3: $('#useCol3').checked,
+        ang: +$('#gradAngle').value,
+        rate: +$('#ttsRate').value,
+        city: $('#cityIn').value.trim(),
+        sil: safeSil
+      }));
+    } catch (e) {}
+    persistProv();
+    updateActiveModelBadge();
+  }
+
+  function triggerSaveFeedback(btn, label) {
+    saveProvFrom();
+    persistCfg();
+    loadWeather();
+    btn.textContent = '✓ Enregistré !';
+    bar.textContent = 'Tes réglages, ton modèle et ta palette ont bien été enregistrés.';
+    setTimeout(function() {
+      btn.textContent = label;
+      if (bar.textContent.indexOf('enregistrés') >= 0) bar.textContent = '';
+    }, 1800);
+  }
+
+  $('#saveCfgBtn').onclick = function() { triggerSaveFeedback(this, '💾 Enregistrer les réglages'); };
+  $('#savePalBtn').onclick = function() { triggerSaveFeedback(this, '💾 Enregistrer la palette'); };
+
+  function engineChange() {
+    autoHint.style.display = 'block';
+    loadProvInto(); renderUsage();
+  }
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function showWelcome() {
+    log.querySelectorAll('.row').forEach(function(r) { r.remove(); });
+    $('#welcomeHub').style.display = 'flex';
+    $('#homeBtn').classList.add('on');
+    document.querySelectorAll('.conv').forEach(function(el) { el.classList.remove('on'); });
+    if (window.innerWidth < 780) side.classList.remove('open');
+  }
+
+  $('#homeBtn').onclick = function() {
+    if (cur && cur.msgs.length) newConv(true);
+    showWelcome();
+  };
+
+  function newConv(silent) {
+    var c = { id: uid(), title: 'Nouvelle conversation', msgs: [] };
+    convs.unshift(c); persist(); drawConvs(); openConv(c.id);
+    if (!silent) inp.focus();
+  }
+
+  function openConv(id) {
+    cur = convs.filter(function(c) { return c.id === id; })[0] || convs[0]; if (!cur) return;
+    persist(); drawConvs(); drawLog();
+    if (window.innerWidth < 780) side.classList.remove('open');
+  }
+
+  function drawConvs() {
+    convsEl.innerHTML = '';
+    convs.forEach(function(c) {
+      var d = document.createElement('div');
+      var isCurrent = cur && c.id === cur.id && c.msgs.length > 0;
+      d.className = 'conv' + (isCurrent ? ' on' : '');
+      d.innerHTML = '<span></span><div class="c-acts"><b class="ren" title="Renommer">✎</b><b class="del" title="Supprimer">×</b></div>';
+      d.querySelector('span').textContent = c.title;
+      d.onclick = function() { openConv(c.id); };
+      d.querySelector('.ren').onclick = function(ev) {
+        ev.stopPropagation();
+        var sp = d.querySelector('span');
+        var ed = document.createElement('input');
+        ed.type = 'text'; ed.value = c.title;
+        ed.style.cssText = 'width:100%;font:inherit;padding:2px 6px;border-radius:6px;border:1px solid var(--g2);background:var(--surface-3);color:var(--text)';
+        sp.replaceWith(ed); ed.focus(); ed.select();
+        var finish = function() {
+          var v = ed.value.trim();
+          if (v) c.title = v;
+          persist(); drawConvs();
+        };
+        ed.onblur = finish;
+        ed.onkeydown = function(k) { if (k.key === 'Enter') finish(); if (k.key === 'Escape') drawConvs(); };
+      };
+      d.querySelector('.del').onclick = function(ev) {
+        ev.stopPropagation();
+        convs = convs.filter(function(x) { return x.id !== c.id; });
+        if (!convs.length) { newConv(true); return; }
+        if (cur && cur.id === c.id) openConv(convs[0].id); else { persist(); drawConvs(); }
+      };
+      convsEl.appendChild(d);
+    });
+  }
+
+  function drawLog() {
+    log.querySelectorAll('.row').forEach(function(r) { r.remove(); });
+    var hub = $('#welcomeHub');
+    if (cur && cur.msgs.length) {
+      hub.style.display = 'none';
+      $('#homeBtn').classList.remove('on');
+      cur.msgs.forEach(function(m) { bubble(m.role, m.display || m.content, true, m.files); });
+      toBottom();
+    } else {
+      showWelcome();
+    }
+  }
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function fmt(t) {
+    var b = [];
+    var h = esc(t).replace(/```[a-z0-9]*\n?([\s\S]*?)```/g, function(m, c) { b.push(c.replace(/\n$/, '')); return '\u0000' + (b.length - 1) + '\u0000'; });
+    h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    h = h.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+    h = h.replace(/(?:^[ \t]*[-*][ \t]+.*(?:\n|$))+/gm, function(m) {
+      var items = m.replace(/\n$/, '').split('\n').map(function(l) {
+        return '<li>' + l.replace(/^[ \t]*[-*][ \t]+/, '') + '</li>';
+      }).join('');
+      return '<ul>' + items + '</ul>\n';
+    });
+    h = h.replace(/\*\*([^\*\n]+)\*\*/g, '<b>$1</b>');
+    h = h.replace(/(^|[\s(])\*([^\*\n]+)\*/g, '$1<i>$2</i>');
+    h = h.replace(/\u0000(\d+)\u0000/g, function(m, i) { return '<pre><code>' + b[i] + '</code></pre>'; });
+    return h;
+  }
+
+  function bubble(role, text, quiet, files) {
+    var row = document.createElement('div');
+    row.className = 'row ' + (role === 'user' ? 'me' : 'ai');
+    row.innerHTML = '<div class="who2">' + (role === 'user' ? 'Toi' : 'Gwen') + '</div><div class="bub"></div>';
+    var b = row.querySelector('.bub');
+    if (files && files.length) {
+      var fl = document.createElement('div'); fl.className = 'att-list';
+      files.forEach(function(f) {
+        var bd = document.createElement('span'); bd.className = 'att-badge';
+        bd.textContent = '📎 ' + f.name;
+        fl.appendChild(bd);
+      });
+      b.appendChild(fl);
+    }
+    var contentDiv = document.createElement('div');
+    contentDiv.innerHTML = fmt(text);
+    b.appendChild(contentDiv);
+
+    if (role === 'assistant') {
+      var t = document.createElement('div'); t.className = 'tools';
+      var c = document.createElement('button'); c.textContent = 'Copier';
+      c.onclick = function() {
+        var ta = document.createElement('textarea');
+        ta.value = contentDiv.innerText;
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        c.textContent = 'Copié ✓';
+        setTimeout(function() { c.textContent = 'Copier'; }, 1400);
+      };
+      var r = document.createElement('button'); r.textContent = 'Réécouter';
+      r.onclick = function() { speak(contentDiv.innerText); };
+      t.append(c, r); row.append(t);
+    }
+    log.appendChild(row);
+    if (!quiet) { $('#welcomeHub').style.display = 'none'; $('#homeBtn').classList.remove('on'); toBottom(); }
+    return contentDiv;
+  }
+
+  function toBottom() { log.scrollTop = log.scrollHeight; }
+
+  function tick() {
+    var d = new Date();
+    var h = String(d.getHours()).padStart(2, '0');
+    var m = String(d.getMinutes()).padStart(2, '0');
+    var s = String(d.getSeconds()).padStart(2, '0');
+    var full = h + ':' + m + ':' + s;
+    $('#clock').textContent = full;
+    if ($('#heroClock')) $('#heroClock').textContent = full;
+    if ($('#heroDate')) {
+      $('#heroDate').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    var hr = d.getHours();
+    if ($('#greetWord')) {
+      $('#greetWord').textContent = hr < 12 ? 'Bonjour' : (hr < 18 ? 'Bon après-midi' : 'Bonsoir');
+    }
+  }
+  setInterval(tick, 1000); tick();
+
+  function wmoToInfo(code) {
+    if (code === 0) return { icon: '☀️', txt: 'Ciel dégagé' };
+    if (code <= 3) return { icon: '⛅', txt: 'Partiellement nuageux' };
+    if (code <= 48) return { icon: '🌫️', txt: 'Brouillard' };
+    if (code <= 57) return { icon: '🌦️', txt: 'Bruine légère' };
+    if (code <= 67) return { icon: '🌧️', txt: 'Pluie' };
+    if (code <= 77) return { icon: '❄️', txt: 'Neige' };
+    if (code <= 82) return { icon: '🌦️', txt: 'Averses' };
+    if (code <= 86) return { icon: '🌨️', txt: 'Averses de neige' };
+    return { icon: '⛈️', txt: 'Orage' };
+  }
+
+  async function fetchWeatherCoords(lat, lon, cityName) {
+    try {
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto';
+      var res = await fetch(url);
+      var data = await res.json();
+      var curW = data.current;
+      var info = wmoToInfo(curW.weather_code);
+      var temp = Math.round(curW.temperature_2m) + '°C';
+      var feel = Math.round(curW.apparent_temperature) + '°C';
+      $('#wTemp').textContent = temp;
+      $('#wIcon').textContent = info.icon;
+      $('#wDesc').textContent = info.txt + ' · Ressenti ' + feel;
+      $('#wMeta').textContent = cityName + ' · Vent ' + Math.round(curW.wind_speed_10m) + ' km/h · Hum. ' + curW.relative_humidity_2m + '%';
+      lastWeatherSummary = 'Météo locale (' + cityName + ') : ' + temp + ' (ressenti ' + feel + '), ' + info.txt + ', vent ' + Math.round(curW.wind_speed_10m) + ' km/h.';
+    } catch (e) {
+      $('#wDesc').textContent = 'Météo indisponible';
+      $('#wMeta').textContent = cityName;
+    }
+  }
+
+  async function loadWeather() {
+    var manualCity = $('#cityIn') ? $('#cityIn').value.trim() : '';
+    if (manualCity) {
+      try {
+        var g = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(manualCity) + '&count=1&language=fr');
+        var gj = await g.json();
+        if (gj.results && gj.results[0]) {
+          var loc = gj.results[0];
+          return fetchWeatherCoords(loc.latitude, loc.longitude, loc.name);
+        }
+      } catch (e) {}
+    }
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async function(pos) {
+          var lat = pos.coords.latitude, lon = pos.coords.longitude, name = 'Ta position';
+          try {
+            var r = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lon);
+            var rj = await r.json();
+            if (rj.address) name = rj.address.city || rj.address.town || rj.address.village || name;
+          } catch (e) {}
+          fetchWeatherCoords(lat, lon, name);
+        },
+        function() { fetchWeatherCoords(48.8566, 2.3522, 'Paris'); },
+        { timeout: 5000 }
+      );
+    } else {
+      fetchWeatherCoords(48.8566, 2.3522, 'Paris');
+    }
+  }
+  loadWeather();
+
+  /* ==========================================================================
+     LECTURE VOCALE (TTS) + VERROU ANTI-ÉCHO + LECTURE EN ARRIÈRE-PLAN
+     ========================================================================== */
+  var ttsKeepAliveTimer = null;
+
+  function populateVoices() {
+    if (!window.speechSynthesis) return;
+    var all = speechSynthesis.getVoices();
+    if (!all.length) return;
+    var fr = all.filter(function(v) { return /^fr/i.test(v.lang); });
+    var list = fr.length ? fr : all;
+    list.sort(function(a, b) {
+      var score = function(v) {
+        var n = v.name.toLowerCase();
+        if (n.indexOf('google') >= 0 || n.indexOf('denise') >= 0 || n.indexOf('natural') >= 0) return 3;
+        if (n.indexOf('amélie') >= 0 || n.indexOf('thomas') >= 0 || n.indexOf('microsoft') >= 0) return 2;
+        return 1;
+      };
+      return score(b) - score(a);
+    });
+    var saved = voiceSel.dataset.saved || voiceSel.value;
+    voiceSel.innerHTML = '';
+    list.forEach(function(v) {
+      var o = document.createElement('option');
+      o.value = v.name;
+      o.textContent = v.name + ' (' + v.lang + ')';
+      voiceSel.appendChild(o);
+    });
+    if (saved && Array.from(voiceSel.options).some(function(o) { return o.value === saved; })) {
+      voiceSel.value = saved;
+    }
+  }
+  if (window.speechSynthesis) {
+    populateVoices();
+    speechSynthesis.onvoiceschanged = populateVoices;
+  }
+
+  function clearTtsKeepAlive() {
+    if (ttsKeepAliveTimer) { clearInterval(ttsKeepAliveTimer); ttsKeepAliveTimer = null; }
+  }
+
+  function stopAudio() {
+    clearTtsKeepAlive();
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    ttsHoldUntil = Date.now() + 650;
+  }
+
+  function speak(t, onDone) {
+    if (!ttsOn || !t || !window.speechSynthesis) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    var clean = t.replace(/```[\s\S]*?```/g, ' code ').replace(/[*#`>_|]/g, '').replace(/\s+/g, ' ').trim();
+    if (!clean) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    stopAudio();
+    pauseMicForTts();
+    startKeepAlive();
+    updateMediaSessionState('playing', clean.slice(0, 90));
+    ttsHoldUntil = Date.now() + 1500;
+
+    var voices = speechSynthesis.getVoices();
+    var chosen = voices.filter(function(v) { return v.name === voiceSel.value; })[0] ||
+               voices.filter(function(v) { return /^fr/i.test(v.lang); })[0];
+    var rate = parseFloat($('#ttsRate').value) || 1.03;
+
+    var chunks = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean];
+    var finished = false;
+    var finishOnce = function() {
+      if (finished) return;
+      finished = true;
+      clearTtsKeepAlive();
+      updateMediaSessionState(siriArmed ? 'playing' : 'paused', siriArmed ? 'En écoute en arrière-plan' : 'Prête');
+      ttsHoldUntil = Date.now() + 700;
+      setTimeout(function() {
+        if (typeof onDone === 'function') onDone();
+      }, 250);
+    };
+
+    chunks.forEach(function(chunk, idx) {
+      var s = chunk.trim();
+      if (!s) return;
+      var u = new SpeechSynthesisUtterance(s);
+      u.lang = (chosen && chosen.lang) || 'fr-FR';
+      if (chosen) u.voice = chosen;
+      u.rate = rate;
+      u.pitch = 1.05;
+      u.onend = u.onerror = function() {
+        ttsHoldUntil = Date.now() + 750;
+        if (idx === chunks.length - 1) finishOnce();
+      };
+      speechSynthesis.speak(u);
+    });
+
+    var startedAt = Date.now();
+    var estMs = Math.min(120000, Math.max(2500, clean.length * 75 / Math.max(0.5, rate)));
+    ttsKeepAliveTimer = setInterval(function() {
+      try {
+        if (speechSynthesis.paused) speechSynthesis.resume();
+        if (keepAliveAudio && keepAliveAudio.paused) keepAliveAudio.play().catch(function() {});
+      } catch (e) {}
+      var stillSpeaking = speechSynthesis.speaking || speechSynthesis.pending;
+      if (!stillSpeaking && (Date.now() - startedAt) > 900) {
+        finishOnce();
+      } else if ((Date.now() - startedAt) > (estMs + 6000)) {
+        try { speechSynthesis.cancel(); } catch (e) {}
+        finishOnce();
+      }
+    }, 350);
+  }
+
+  $('#ttsRate').oninput = function() { $('#rateVal').textContent = this.value + 'x'; };
+  $('#silenceSec').oninput = function() {
+    var v = parseFloat(this.value);
+    if (isNaN(v)) v = 1.0;
+    v = Math.min(1.4, Math.max(0.8, Math.round(v * 10) / 10));
+    this.value = v.toFixed(1);
+    $('#silVal').textContent = v.toFixed(1) + 's';
+    persistCfg();
+    updateSiriUI();
+  };
+  $('#testVoiceBtn').onclick = function() { speak('Salut ! Moi c’est Gwen. Promis, je ne te ferai pas payer au mot.'); };
+
+  function syncTts() {
+    ttsB.classList.toggle('on', ttsOn);
+    ttsB.title = ttsOn ? 'Voix activée' : 'Voix coupée';
+    ttsChk.checked = ttsOn;
+  }
+  function setTts(v) { ttsOn = v; syncTts(); if (!ttsOn) stopAudio(); persistCfg(); }
+  ttsB.onclick = function() { setTts(!ttsOn); };
+  ttsChk.onchange = function() { setTts(this.checked); };
+
+  /* ==========================================================================
+     MODE VOCAL EN ARRIÈRE-PLAN : Réveil « Gwen / OK Gwen / OK », enregistrement & envoi auto après pause
+     ========================================================================== */
+  var siriArmed = false, siriAwake = false, awakeUntil = 0;
+  var AWAKE_WINDOW_MS = 22000;
+  var activeVoiceMode = 'none';
+  var mediaStream = null, audioCtx = null, analyser = null, chimeCtx = null, orbAnimId = null;
+  var recorder = null, audioChunks = [], voicedMs = 0, segStart = 0, lastVoiceTs = 0, noiseFloor = 0.005, fbTimer = null;
+  var speechRec = null, speechRecActive = false, speechRecRestartTimer = null, srStartedAt = 0, srFastFails = 0, srNetFails = 0, srLastErr = '';
+  var liveSpeechText = '', speechFinalText = '', speechInterimText = '', speechLastResultTs = 0, speechConfSum = 0, speechConfN = 0, commitTimer = null;
+  var lastSentVoiceText = '', lastSentVoiceTs = 0, wakeChimeCooldown = 0, watchdogTimer = null;
+  var wakeLock = null, keepAliveAudio = null, keepAliveUrl = null;
+
+  function normTxt(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function lev(a, b) {
+    var m = [], i, j;
+    for (i = 0; i <= a.length; i++) { m[i] = [i]; }
+    for (j = 0; j <= b.length; j++) { m[0][j] = j; }
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++)
+      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return m[a.length][b.length];
+  }
+  var WAKE_LIST = ['gwen', 'gwenn', 'gwenne', 'gwene', 'guen', 'guenn', 'guenne', 'gouen', 'gouenne', 'gwan', 'gwann', 'gwenola', 'gwendoline', 'wen', 'when', 'guenole'];
+  var WAKE_FILLERS = ['ok', 'okay', 'oke', 'hey', 'dis', 'salut', 'bonjour', 'bonsoir', 'coucou', 'oh', 'eh', 'ho', 'dit', 'allo', 'allô'];
+  function isGwenTok(t) {
+    if (!t) return false;
+    if (WAKE_LIST.indexOf(t) >= 0) return true;
+    if (t.indexOf('gwen') === 0 || t.indexOf('guen') === 0) return true;
+    return t.length >= 3 && t.length <= 7 && lev(t, 'gwen') <= 1;
+  }
+  function isOkOrGwenToken(t) {
+    if (!t) return false;
+    if (t === 'ok' || t === 'okay' || t === 'oke') return true;
+    return isGwenTok(t);
+  }
+  function wakeIndex(tokens) {
+    for (var i = 0; i < tokens.length; i++) {
+      if (isOkOrGwenToken(tokens[i]) && (i <= 3 || i >= tokens.length - 1)) return i;
+    }
+    return -1;
+  }
+  function hasWakeWord(txt) {
+    var n = normTxt(txt);
+    if (!n) return false;
+    if (/\b(?:ok\s*gwen|okay\s*gwen|oke\s*gwen|ok|okay|oke|gwen|gwenn|guen)\b/.test(n)) return true;
+    var toks = n.split(' ');
+    if (wakeIndex(toks) >= 0) return true;
+    if (toks.length >= 2 && (toks[0] === 'ok' || toks[0] === 'okay') && isGwenTok(toks[1])) return true;
+    return false;
+  }
+  function stripWakeWord(txt) {
+    var w = String(txt || '').trim().split(/\s+/).filter(Boolean);
+    var normToks = w.map(normTxt);
+    var i = wakeIndex(normToks);
+    if (i < 0) return w.join(' ').trim();
+    if (i + 1 < w.length && (normTxt(w[i]) === 'ok' || normTxt(w[i]) === 'okay') && isGwenTok(normTxt(w[i + 1]))) {
+      w.splice(i, 2);
+      return w.join(' ').replace(/^[\s,.:;!?\-–]+/, '').trim();
+    }
+    var before = w.slice(0, i);
+    var onlyFillers = before.every(function(x) { return WAKE_FILLERS.indexOf(normTxt(x)) >= 0; });
+    w.splice(i, 1);
+    if (onlyFillers) w.splice(0, i);
+    return w.join(' ').replace(/^[\s,.:;!?\-–]+/, '').trim();
+  }
+  function hasStopWord(txt) {
+    var n = normTxt(stripWakeWord(txt));
+    return /^(?:stop|arrete|arreter|coupe|termine|terminer|tais toi|chut|pause micro|au revoir)$/.test(n);
+  }
+  function isLikelyHallucinationOrNoise(txt) {
+    var n = normTxt(txt);
+    if (!n || n.length < 1) return true;
+    var words = n.split(' ');
+    var fillers = ['euh', 'hum', 'hmm', 'mmm', 'mh', 'hm', 'ah', 'oh', 'eh', 'hein', 'bah', 'ben', 'pff', 'pfff'];
+    if (words.every(function(w) { return fillers.indexOf(w) >= 0 || w.length < 2; })) return true;
+    if (/(\b[a-z']+\b)(\s+\1){3,}/.test(n)) return true;
+    if (/\b(sous titr|sous titres|amara|radio canada|tva nouvelles|merci d.?avoir (regarde|visionne|ecoute)|abonne toi|abonnez vous|like et abonne|a bientot pour une prochaine|transcription)\b/.test(n)) return true;
+    if (/^(musique|applaudissements|rires|silence|beep|bruit)$/.test(n)) return true;
+    return false;
+  }
+  function ttsSpeakingNow() {
+    return !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) || Date.now() < ttsHoldUntil;
+  }
+  function getPauseSec() {
+    var raw = parseFloat($('#silenceSec').value);
+    if (isNaN(raw)) raw = 1.0;
+    return Math.min(1.4, Math.max(0.8, Math.round(raw * 10) / 10));
+  }
+  function pauseMs() { return Math.round(getPauseSec() * 1000); }
+  function isBgEnabled() {
+    var cb = $('#bgListen');
+    return cb ? !!cb.checked : true;
+  }
+
+  function syncBackgroundUI() {
+    var on = isBgEnabled();
+    var btn = $('#heroBgBtn');
+    if (btn) {
+      btn.textContent = on ? '🎧 Arrière-plan : ON' : '🎧 Arrière-plan : OFF';
+      btn.classList.toggle('active', on);
+    }
+    var tag = $('#vhudBgTag');
+    if (tag) tag.textContent = on ? 'Arrière-plan actif' : 'Premier plan';
+  }
+
+  function updateMediaSessionState(playbackState, detail) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = playbackState || 'none';
+      if (typeof MediaMetadata !== 'undefined') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: detail || 'Gwen — Écoute vocale active',
+          artist: 'Assistant Personnel · Arrière-plan'
+        });
+      }
+    } catch (e) {}
+  }
+
+  function initMediaSessionHandlers() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.setActionHandler('play', function() {
+        if (!siriArmed) startSiriSession();
+        else startKeepAlive();
+      });
+      navigator.mediaSession.setActionHandler('pause', function() {
+        stopAudio();
+        if (siriArmed) stopSiriSession('Session vocale mise en pause.');
+      });
+      navigator.mediaSession.setActionHandler('stop', function() {
+        stopAudio();
+        if (siriArmed) stopSiriSession('Écoute coupée.');
+      });
+    } catch (e) {}
+  }
+  initMediaSessionHandlers();
+
+  function playWakeChime() {
+    var now = Date.now();
+    if (now - wakeChimeCooldown < 1200) return;
+    wakeChimeCooldown = now;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!chimeCtx || chimeCtx.state === 'closed') chimeCtx = new AC();
+      if (chimeCtx.state === 'suspended') chimeCtx.resume().catch(function() {});
+      var t = chimeCtx.currentTime, osc = chimeCtx.createOscillator(), g = chimeCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, t);
+      osc.frequency.exponentialRampToValueAtTime(880, t + 0.12);
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(g); g.connect(chimeCtx.destination);
+      osc.start(t); osc.stop(t + 0.19);
+    } catch (e) {}
+  }
+
+  function updateSiriUI(msg) {
+    var pSec = getPauseSec().toFixed(1);
+    var bgTag = isBgEnabled() ? ' · arrière-plan' : '';
+    micB.classList.toggle('listen', siriArmed && !siriAwake);
+    micB.classList.toggle('rec', siriArmed && siriAwake);
+    bar.classList.toggle('awake', siriArmed && siriAwake);
+    bar.classList.toggle('listening', siriArmed && !siriAwake);
+
+    var hud = $('#voiceHud');
+    if (hud) hud.classList.toggle('show', siriArmed);
+    if (voiceEngineBadge) {
+      voiceEngineBadge.classList.toggle('show', siriArmed);
+      if (activeVoiceMode === 'whisper') {
+        voiceEngineBadge.textContent = isBgEnabled() ? '🎙 Whisper · Fond' : '🎙 Groq Whisper';
+      } else {
+        voiceEngineBadge.textContent = isBgEnabled() ? '🎙 Vocal · Fond' : '🎙 Vocal Direct';
+      }
+    }
+    if ($('#vhudMode')) {
+      $('#vhudMode').textContent = (activeVoiceMode === 'whisper' ? 'Relais Groq Whisper' : 'Speech API') + bgTag;
+    }
+    if ($('#vhudState')) {
+      $('#vhudState').textContent = siriAwake ? 'Gwen t’écoute…' : 'En veille (« Gwen » / « OK Gwen » / « OK »)';
+    }
+    syncBackgroundUI();
+
+    if (!siriArmed && !msg) return;
+    var defaultMsg = siriAwake
+      ? 'Parle naturellement, pause de ' + pSec + 's pour envoyer (« stop » pour couper)'
+      : 'En veille' + bgTag + ' — dis « Gwen », « OK Gwen » ou « OK » puis ta phrase, pause ' + pSec + 's';
+    var txt = msg || defaultMsg;
+    bar.textContent = txt;
+    if ($('#vhudLive')) $('#vhudLive').textContent = txt;
+  }
+
+  function setAwake(on) {
+    siriAwake = !!on;
+    awakeUntil = on ? Date.now() + AWAKE_WINDOW_MS : 0;
+    updateSiriUI();
+  }
+
+  function startOrbVisualizer() {
+    if (orbAnimId) return;
+    var orb = $('#voiceOrb');
+    if (!orb) return;
+    var dataArr = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+    function loop() {
+      if (!siriArmed) { orbAnimId = null; return; }
+      var scale = 1;
+      if (analyser && dataArr && !ttsSpeakingNow() && document.visibilityState === 'visible') {
+        analyser.getByteFrequencyData(dataArr);
+        var sum = 0;
+        for (var i = 0; i < 24; i++) sum += dataArr[i];
+        var avg = sum / 24;
+        scale = 1 + Math.min(0.42, (avg / 140) * 0.42);
+      } else if (siriAwake) {
+        scale = 1 + Math.sin(Date.now() / 240) * 0.06;
+      }
+      orb.style.transform = 'scale(' + scale.toFixed(3) + ')';
+      orbAnimId = requestAnimationFrame(loop);
+    }
+    orbAnimId = requestAnimationFrame(loop);
+  }
+
+  function getGroqWhisperKey() {
+    var p = provOf('groq');
+    if (p.keys && p.keys.length) return p.keys[0];
+    var ko = p.modelKeys || {}, ks = Object.keys(ko);
+    for (var i = 0; i < ks.length; i++) {
+      if (Array.isArray(ko[ks[i]]) && ko[ks[i]].length) return ko[ks[i]][0];
+    }
+    return '';
+  }
+
+  async function transcribeBlobWithGroq(blob) {
+    var key = getGroqWhisperKey();
+    if (!key) return '';
+    var fd = new FormData();
+    fd.append('file', blob, 'voice.' + ((blob.type || '').indexOf('ogg') >= 0 ? 'ogg' : 'webm'));
+    fd.append('model', 'whisper-large-v3-turbo');
+    fd.append('language', 'fr');
+    fd.append('temperature', '0');
+    fd.append('response_format', 'verbose_json');
+    var res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key },
+      body: fd
+    });
+    if (!res.ok) return '';
+    var data = await res.json();
+    var segs = Array.isArray(data.segments) ? data.segments : null;
+    if (!segs) return String(data.text || '').trim();
+    return segs.filter(function(s) {
+      return !(s.no_speech_prob > 0.55) && !(s.avg_logprob < -1.1) && !(s.compression_ratio > 2.4);
+    }).map(function(s) { return s.text; }).join(' ').trim();
+  }
+
+  function dispatchVoiceMessage(msgText) {
+    var norm = normTxt(msgText), now = Date.now();
+    if (!norm || (norm === lastSentVoiceText && now - lastSentVoiceTs < 1800)) return;
+    lastSentVoiceText = norm; lastSentVoiceTs = now;
+    inp.value = msgText;
+    grow();
+    send();
+  }
+
+  function handleText(text, conf) {
+    if (hasStopWord(text)) { stopSiriSession('Écoute coupée (« stop » détecté).'); return; }
+    var woke = hasWakeWord(text);
+
+    if (!siriAwake) {
+      if (!woke) {
+        updateSiriUI();
+        return;
+      }
+      var afterWake = stripWakeWord(text);
+      setAwake(true);
+      playWakeChime();
+      if (!afterWake) {
+        updateSiriUI('Déclenché (« Gwen » / « OK Gwen » / « OK ») — dis ta phrase puis pause de ' + getPauseSec().toFixed(1) + 's…');
+        return;
+      }
+      if (isLikelyHallucinationOrNoise(afterWake) || (conf > 0 && conf < 0.35)) {
+        updateSiriUI('Déclenché — parle maintenant…');
+        return;
+      }
+      setAwake(false);
+      dispatchVoiceMessage(afterWake);
+      return;
+    }
+
+    var msg = woke ? stripWakeWord(text) : String(text || '').trim();
+    if (!msg) {
+      awakeUntil = Date.now() + AWAKE_WINDOW_MS;
+      updateSiriUI('Oui ? Je t’écoute — pause de ' + getPauseSec().toFixed(1) + 's pour envoyer…');
+      return;
+    }
+    if (isLikelyHallucinationOrNoise(msg) || (conf > 0 && conf < 0.35)) {
+      updateSiriUI();
+      return;
+    }
+    setAwake(false);
+    dispatchVoiceMessage(msg);
+  }
+
+  async function attachAudioStreamAndAnalyser(stream) {
+    mediaStream = stream;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx || audioCtx.state === 'closed') audioCtx = new AC();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      audioCtx.createMediaStreamSource(mediaStream).connect(analyser);
+    } catch (e) {}
+  }
+
+  async function switchToWhisperFallback(reason) {
+    if (!siriArmed || activeVoiceMode === 'whisper') return;
+    var key = getGroqWhisperKey();
+    if (!key) {
+      stopSiriSession('Reconnaissance vocale navigateur indisponible. Ajoute une clé Groq dans ⚙ Réglages pour activer le vocal Whisper.');
+      banner.textContent = '⚠️ La reconnaissance vocale du navigateur a été coupée ou bloquée. Ajoute une clé API Groq gratuite dans ⚙ Réglages pour enregistrer et envoyer ton audio via Whisper.';
+      banner.style.display = 'block';
+      return;
+    }
+    if (speechRecRestartTimer) { clearTimeout(speechRecRestartTimer); speechRecRestartTimer = null; }
+    if (speechRec) {
+      try { speechRec.onstart = speechRec.onresult = speechRec.onerror = speechRec.onend = null; speechRec.abort(); } catch (e) {}
+      speechRec = null;
+    }
+    speechRecActive = false;
+    resetSpeechBuffers();
+
+    try {
+      if (!mediaStream) {
+        var st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        await attachAudioStreamAndAnalyser(st);
+      }
+    } catch (e) {
+      stopSiriSession('Impossible de basculer le micro vers Whisper.');
+      return;
+    }
+
+    activeVoiceMode = 'whisper';
+    setAwake(false);
+    if (fbTimer) clearInterval(fbTimer);
+    fbTimer = setInterval(fbTick, 100);
+    fbStartSegment();
+    startOrbVisualizer();
+    updateSiriUI(reason || 'Relais Groq Whisper actif — dis « Gwen » ou « OK Gwen » puis ta phrase.');
+  }
+
+  function resetSpeechBuffers() {
+    if (commitTimer) { clearTimeout(commitTimer); commitTimer = null; }
+    liveSpeechText = ''; speechFinalText = ''; speechInterimText = '';
+    speechLastResultTs = 0; speechConfSum = 0; speechConfN = 0;
+  }
+
+  function commitSpeech() {
+    commitTimer = null;
+    var text = liveSpeechText.trim(), conf = speechConfN ? speechConfSum / speechConfN : 0;
+    resetSpeechBuffers();
+    if (!text || !siriArmed || busy || ttsSpeakingNow()) return;
+    handleText(text, conf);
+  }
+
+  function armCommit() {
+    if (commitTimer) clearTimeout(commitTimer);
+    commitTimer = setTimeout(commitSpeech, pauseMs());
+  }
+
+  function safeStartSpeechRec() {
+    if (!speechRec || !siriArmed || busy || ttsSpeakingNow() || speechRecActive || activeVoiceMode !== 'native') return;
+    try {
+      speechRec.start();
+      speechRecActive = true;
+      srStartedAt = Date.now();
+    } catch (e) {
+      speechRecActive = !!(e && e.name === 'InvalidStateError');
+    }
+  }
+
+  function scheduleSpeechRecRestart(ms) {
+    if (speechRecRestartTimer) clearTimeout(speechRecRestartTimer);
+    speechRecRestartTimer = setTimeout(function() { speechRecRestartTimer = null; safeStartSpeechRec(); }, ms || 250);
+  }
+
+  function setupSpeechRec() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return false;
+    speechRec = new SR();
+    speechRec.lang = 'fr-FR';
+    speechRec.continuous = true;
+    speechRec.interimResults = true;
+    speechRec.maxAlternatives = 3;
+    speechRec.onstart = function() { speechRecActive = true; srStartedAt = Date.now(); };
+    speechRec.onresult = function(ev) {
+      if (!siriArmed || busy || ttsSpeakingNow()) return;
+      srFastFails = 0; srNetFails = 0;
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var r = ev.results[i], best = ((r[0] && r[0].transcript) || '').trim();
+        if (r.isFinal) {
+          if (best) {
+            speechFinalText += (speechFinalText ? ' ' : '') + best;
+            var c = r[0].confidence;
+            if (c > 0) { speechConfSum += c; speechConfN++; }
+          }
+          speechInterimText = '';
+        } else speechInterimText = best;
+      }
+      liveSpeechText = (speechFinalText + ' ' + speechInterimText).trim();
+      if (liveSpeechText) {
+        if (hasStopWord(liveSpeechText)) {
+          resetSpeechBuffers();
+          stopSiriSession('Écoute coupée (« stop »).');
+          return;
+        }
+        speechLastResultTs = Date.now();
+        var pSec = getPauseSec().toFixed(1);
+        if (!siriAwake) {
+          if (hasWakeWord(liveSpeechText)) {
+            setAwake(true);
+            playWakeChime();
+            var afterW = stripWakeWord(liveSpeechText);
+            var wMsg = afterW
+              ? 'Capture (« ' + afterW + ' ») — pause ' + pSec + 's pour envoyer'
+              : 'Déclenché — parle maintenant, pause ' + pSec + 's pour envoyer';
+            bar.textContent = wMsg;
+            if ($('#vhudLive')) $('#vhudLive').textContent = wMsg;
+            armCommit();
+          } else {
+            var stMsg = 'Veille (« ' + liveSpeechText + ' ») — dis « Gwen » ou « OK Gwen » pour déclencher';
+            bar.textContent = stMsg;
+            if ($('#vhudLive')) $('#vhudLive').textContent = stMsg;
+          }
+        } else {
+          awakeUntil = Date.now() + AWAKE_WINDOW_MS;
+          var capMsg = 'J’entends : « ' + liveSpeechText + ' » (envoi après ' + pSec + 's de pause)';
+          bar.textContent = capMsg;
+          if ($('#vhudLive')) $('#vhudLive').textContent = capMsg;
+          armCommit();
+        }
+      }
+    };
+    speechRec.onerror = function(ev) {
+      speechRecActive = false;
+      srLastErr = (ev && ev.error) || '';
+      if (srLastErr === 'not-allowed' || srLastErr === 'service-not-allowed') {
+        stopSiriSession('Reconnaissance vocale refusée : autorise le micro pour ce site.');
+      } else if (srLastErr === 'audio-capture') {
+        bar.textContent = 'Aucun micro détecté (ou utilisé par une autre appli).';
+      } else if (srLastErr === 'network' || srLastErr === 'language-not-supported') {
+        srNetFails++;
+        switchToWhisperFallback('Serveur vocal navigateur bloqué → relais Groq Whisper activé !');
+      }
+    };
+    speechRec.onend = function() {
+      speechRecActive = false;
+      if (!siriArmed || activeVoiceMode !== 'native') return;
+      if (!busy && !ttsSpeakingNow()) {
+        if (Date.now() - srStartedAt < 1000) srFastFails++; else srFastFails = 0;
+        if (srFastFails >= 3) {
+          switchToWhisperFallback('Relais Groq Whisper activé automatiquement.');
+          return;
+        }
+        var d = srFastFails > 1 ? 1200 : 250;
+        srLastErr = '';
+        scheduleSpeechRecRestart(d);
+      }
+    };
+    return true;
+  }
+
+  function pauseMicForTts() {
+    resetSpeechBuffers();
+    if (speechRecRestartTimer) { clearTimeout(speechRecRestartTimer); speechRecRestartTimer = null; }
+    if (speechRec && speechRecActive) { speechRecActive = false; try { speechRec.abort(); } catch (e) {} }
+    fbStopSegment(true);
+  }
+
+  function fbStartSegment() {
+    if (!siriArmed || !mediaStream || busy || ttsSpeakingNow() || activeVoiceMode !== 'whisper') return;
+    if (recorder && recorder.state === 'recording') return;
+    audioChunks = []; voicedMs = 0; lastVoiceTs = 0; segStart = Date.now();
+    var mime = '';
+    if (window.MediaRecorder) {
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+      else if (MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm';
+      else if (MediaRecorder.isTypeSupported('audio/ogg')) mime = 'audio/ogg';
+    }
+    var rec;
+    try { rec = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream); } catch (e) { return; }
+    recorder = rec;
+    rec.ondataavailable = function(ev) { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
+    rec.onstop = async function() {
+      var blob = new Blob(audioChunks, { type: mime || 'audio/webm' }), voiced = voicedMs;
+      audioChunks = [];
+      if (rec.discard || !siriArmed || busy || ttsSpeakingNow() || activeVoiceMode !== 'whisper') return;
+      if (voiced < 220 || blob.size < 900) { fbStartSegment(); return; }
+      updateSiriUI(siriAwake ? 'Transcription de ta voix…' : 'Analyse vocale…');
+      var txt = '';
+      try { txt = await transcribeBlobWithGroq(blob); } catch (e) {}
+      if (!siriArmed || busy || ttsSpeakingNow() || activeVoiceMode !== 'whisper') return;
+      updateSiriUI();
+      if (txt) handleText(txt, 1);
+      fbStartSegment();
+    };
+    try { rec.start(150); } catch (e) {}
+  }
+
+  function fbStopSegment(discard) {
+    if (recorder && recorder.state === 'recording') {
+      recorder.discard = !!discard;
+      try { recorder.stop(); } catch (e) {}
+    }
+  }
+
+  function fbTick() {
+    if (!siriArmed || !analyser || !recorder || recorder.state !== 'recording' || busy || ttsSpeakingNow() || activeVoiceMode !== 'whisper') return;
+    var buf = new Uint8Array(analyser.fftSize), sum = 0, i;
+    analyser.getByteTimeDomainData(buf);
+    for (i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+    var rms = Math.sqrt(sum / buf.length), now = Date.now();
+    if (rms < noiseFloor * 2) noiseFloor = noiseFloor * 0.97 + rms * 0.03;
+    if (rms > Math.max(0.011, noiseFloor * 2.4)) {
+      voicedMs += 100;
+      lastVoiceTs = now;
+      if (siriAwake && $('#vhudLive')) $('#vhudLive').textContent = 'Parole détectée… (pause de ' + getPauseSec().toFixed(1) + 's pour envoyer)';
+    }
+    if ((voicedMs >= 220 && now - lastVoiceTs >= pauseMs()) || now - segStart > 25000) {
+      fbStopSegment(false);
+    } else if (voicedMs < 220 && now - segStart > 7000) {
+      fbStopSegment(true); fbStartSegment();
+    }
+  }
+
+  async function acquireWakeLock() {
+    try {
+      if (navigator.wakeLock && !wakeLock && document.visibilityState === 'visible') {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', function() { wakeLock = null; });
+      }
+    } catch (e) { wakeLock = null; }
+  }
+  function releaseWakeLock() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
+
+  function silentWavUrl() {
+    var n = 8000, buf = new ArrayBuffer(44 + n), v = new DataView(buf), i;
+    function s(o, t) { for (var k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); }
+    s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+    for (i = 0; i < n; i++) v.setUint8(44 + i, 128 + (i % 2 ? 1 : -1));
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+
+  function startKeepAlive() {
+    if (!isBgEnabled()) return;
+    if (keepAliveAudio) {
+      if (keepAliveAudio.paused) keepAliveAudio.play().catch(function() {});
+      updateMediaSessionState('playing', 'Gwen — Écoute en arrière-plan');
+      return;
+    }
+    try {
+      keepAliveUrl = silentWavUrl();
+      keepAliveAudio = new Audio(keepAliveUrl);
+      keepAliveAudio.loop = true; keepAliveAudio.volume = 0.02;
+      keepAliveAudio.play().catch(function() {});
+      updateMediaSessionState('playing', 'Gwen — Écoute en arrière-plan');
+    } catch (e) { keepAliveAudio = null; }
+  }
+
+  function stopKeepAlive() {
+    try { if (keepAliveAudio) { keepAliveAudio.pause(); keepAliveAudio.src = ''; } } catch (e) {}
+    keepAliveAudio = null;
+    if (keepAliveUrl) { try { URL.revokeObjectURL(keepAliveUrl); } catch (e) {} keepAliveUrl = null; }
+    updateMediaSessionState('paused', 'Gwen — En pause');
+  }
+
+  (function() {
+    var cb = $('#bgListen');
+    if (!cb) return;
+    var saved = null;
+    try { saved = localStorage.getItem('gwenBgListen'); } catch (e) {}
+    cb.checked = saved === null ? true : saved === '1';
+    syncBackgroundUI();
+    cb.onchange = function() {
+      try { localStorage.setItem('gwenBgListen', cb.checked ? '1' : '0'); } catch (e) {}
+      syncBackgroundUI();
+      if (siriArmed) { cb.checked ? startKeepAlive() : stopKeepAlive(); }
+      updateSiriUI();
+    };
+  })();
+
+  if ($('#heroBgBtn')) {
+    $('#heroBgBtn').onclick = function() {
+      var cb = $('#bgListen');
+      if (!cb) return;
+      cb.checked = !cb.checked;
+      cb.dispatchEvent(new Event('change'));
+    };
+  }
+
+  function watchdog() {
+    if (!siriArmed) return;
+    var now = Date.now(), idle = !busy && !ttsSpeakingNow();
+    if (siriAwake && idle && !liveSpeechText && now > awakeUntil) { setAwake(false); }
+    if (idle) {
+      if (activeVoiceMode === 'native' && speechRec) {
+        if (!speechRecActive) safeStartSpeechRec();
+        else if (now - srStartedAt > 55000 && !liveSpeechText) { try { speechRec.abort(); } catch (e) {} }
+      } else if (activeVoiceMode === 'whisper') {
+        fbStartSegment();
+      }
+    }
+    if (!wakeLock && document.visibilityState === 'visible') acquireWakeLock();
+    if (isBgEnabled() && keepAliveAudio && keepAliveAudio.paused) keepAliveAudio.play().catch(function() {});
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function() {});
+  }
+
+  async function startSiriSession() {
+    if (siriArmed) return;
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+      banner.textContent = 'Micro indisponible : ouvre cette page via un serveur local (http://localhost) ou HTTPS et autorise le micro.';
+      banner.style.display = 'block';
+      return;
+    }
+    var prefEngine = voiceEngineSel ? voiceEngineSel.value : 'auto';
+    var hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    var hasGroq = !!getGroqWhisperKey();
+
+    if (prefEngine === 'whisper' && !hasGroq) {
+      banner.textContent = 'Mode Whisper sélectionné : ajoute d’abord ta clé API Groq dans ⚙ Réglages.';
+      banner.style.display = 'block';
+      cfg.classList.add('open');
+      return;
+    }
+    if (!hasSR && !hasGroq) {
+      banner.textContent = 'Ajoute une clé Groq dans ⚙ Réglages (ou utilise Chrome/Edge) pour activer la reconnaissance vocale.';
+      banner.style.display = 'block';
+      return;
+    }
+
+    stopAudio();
+    var stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      bar.textContent = 'Micro refusé ou indisponible. Vérifie l’autorisation du site et réessaie.';
+      banner.textContent = 'Accès micro impossible : ' + (e.message || e);
+      banner.style.display = 'block';
+      return;
+    }
+
+    var useWhisper = (prefEngine === 'whisper') || (!hasSR && hasGroq);
+    siriArmed = true;
+    banner.style.display = 'none';
+    srFastFails = 0; srNetFails = 0; srLastErr = '';
+    await attachAudioStreamAndAnalyser(stream);
+    setAwake(false);
+
+    if (useWhisper) {
+      activeVoiceMode = 'whisper';
+      updateSiriUI();
+      fbTimer = setInterval(fbTick, 100);
+      fbStartSegment();
+    } else {
+      activeVoiceMode = 'native';
+      updateSiriUI();
+      setupSpeechRec();
+      safeStartSpeechRec();
+    }
+
+    startOrbVisualizer();
+    watchdogTimer = setInterval(watchdog, 1000);
+    acquireWakeLock();
+    startKeepAlive();
+  }
+
+  function stopSiriSession(statusMsg) {
+    siriArmed = false; siriAwake = false; awakeUntil = 0; activeVoiceMode = 'none';
+    if (orbAnimId) { cancelAnimationFrame(orbAnimId); orbAnimId = null; }
+    if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; }
+    if (fbTimer) { clearInterval(fbTimer); fbTimer = null; }
+    if (speechRecRestartTimer) { clearTimeout(speechRecRestartTimer); speechRecRestartTimer = null; }
+    resetSpeechBuffers();
+    if (speechRec) {
+      try { speechRec.onstart = speechRec.onresult = speechRec.onerror = speechRec.onend = null; speechRec.abort(); } catch (e) {}
+      speechRec = null;
+    }
+    speechRecActive = false;
+    fbStopSegment(true);
+    recorder = null; audioChunks = [];
+    if (mediaStream) { mediaStream.getTracks().forEach(function(t) { t.stop(); }); mediaStream = null; }
+    if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+    analyser = null;
+    releaseWakeLock(); stopKeepAlive();
+    micB.classList.remove('listen', 'rec');
+    bar.classList.remove('listening', 'awake');
+    if ($('#voiceHud')) $('#voiceHud').classList.remove('show');
+    if (voiceEngineBadge) voiceEngineBadge.classList.remove('show');
+    bar.textContent = statusMsg || 'Micro coupé.';
+  }
+
+  micB.onclick = function() {
+    if (siriArmed) stopSiriSession('Micro coupé.');
+    else startSiriSession();
+  };
+  if ($('#vhudStopBtn')) $('#vhudStopBtn').onclick = function() { stopSiriSession('Micro coupé.'); };
+  if ($('#heroVoiceBtn')) $('#heroVoiceBtn').onclick = function() { startSiriSession(); };
+
+  document.addEventListener('visibilitychange', function() {
+    if (!siriArmed) return;
+    if (document.visibilityState === 'hidden') {
+      if (!isBgEnabled()) {
+        stopSiriSession('Écoute coupée en arrière-plan.');
+        return;
+      }
+      startKeepAlive();
+      if (window.speechSynthesis && speechSynthesis.paused) {
+        try { speechSynthesis.resume(); } catch (e) {}
+      }
+      if (activeVoiceMode === 'native' && speechRec && !speechRecActive && !busy && !ttsSpeakingNow()) {
+        scheduleSpeechRecRestart(300);
+      } else if (activeVoiceMode === 'whisper') {
+        fbStartSegment();
+      }
+      updateSiriUI('En arrière-plan — dis « Gwen » ou « OK Gwen »…');
+    } else {
+      if (window.speechSynthesis && speechSynthesis.paused) {
+        try { speechSynthesis.resume(); } catch (e) {}
+      }
+      if (isBgEnabled() && keepAliveAudio && keepAliveAudio.paused) {
+        keepAliveAudio.play().catch(function() {});
+      }
+      acquireWakeLock();
+      if (chimeCtx && chimeCtx.state === 'suspended') chimeCtx.resume().catch(function() {});
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function() {});
+      updateSiriUI();
+      if (activeVoiceMode === 'native' && speechRec && !speechRecActive && !busy && !ttsSpeakingNow()) {
+        scheduleSpeechRecRestart(200);
+      }
+    }
+  });
+
+  window.addEventListener('blur', function() {
+    if (!siriArmed || !isBgEnabled()) return;
+    startKeepAlive();
+  });
+  window.addEventListener('focus', function() {
+    if (!siriArmed) return;
+    if (isBgEnabled()) startKeepAlive();
+    if (activeVoiceMode === 'native' && speechRec && !speechRecActive && !busy && !ttsSpeakingNow()) {
+      scheduleSpeechRecRestart(200);
+    }
+  });
+
+  /* ==========================================================================
+     CAMÉRA EN DIRECT, STREAM LIVE & ANALYSE VIDÉO
+     ========================================================================== */
+  var camStream = null;
+  var liveCamTimer = null;
+
+  function syncMediaStage() {
+    var camOpen = $('#camBox').style.display !== 'none';
+    var vidOpen = $('#vidBox').style.display !== 'none';
+    $('#mediaStage').classList.toggle('open', camOpen || vidOpen);
+    $('#camBtn').classList.toggle('on', camOpen);
+    $('#vidBtn').classList.toggle('on', vidOpen);
+  }
+
+  async function openCamera() {
+    try {
+      if (!camStream) {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      }
+      $('#camVideo').srcObject = camStream;
+      $('#camBox').style.display = 'flex';
+      syncMediaStage();
+    } catch (e) {
+      banner.textContent = 'Caméra indisponible ou refusée : ' + (e.message || e);
+      banner.style.display = 'block';
+    }
+  }
+
+  function stopLiveCamStream() {
+    if (liveCamTimer) { clearInterval(liveCamTimer); liveCamTimer = null; }
+    if ($('#liveStreamBtn')) $('#liveStreamBtn').textContent = '🔴 Flux live auto : OFF';
+  }
+
+  function closeCamera() {
+    stopLiveCamStream();
+    if (camStream) {
+      camStream.getTracks().forEach(function(t) { t.stop(); });
+      camStream = null;
+    }
+    $('#camVideo').srcObject = null;
+    $('#camBox').style.display = 'none';
+    syncMediaStage();
+  }
+
+  function captureVideoFrameDataUrl(videoEl, label) {
+    if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return null;
+    var cv = document.createElement('canvas');
+    var maxW = 800;
+    var scale = Math.min(1, maxW / videoEl.videoWidth);
+    cv.width = Math.round(videoEl.videoWidth * scale);
+    cv.height = Math.round(videoEl.videoHeight * scale);
+    var ctx = cv.getContext('2d');
+    ctx.drawImage(videoEl, 0, 0, cv.width, cv.height);
+    var dataUrl = cv.toDataURL('image/jpeg', 0.78);
+    return {
+      name: label + '.jpg',
+      type: 'image/jpeg',
+      size: Math.round(dataUrl.length * 0.75),
+      dataUrl: dataUrl,
+      thumb: dataUrl,
+      content: '[Capture image : ' + label + ' (' + cv.width + 'x' + cv.height + ')]'
+    };
+  }
+
+  $('#liveStreamBtn').onclick = function() {
+    if (liveCamTimer) {
+      stopLiveCamStream();
+      bar.textContent = 'Flux caméra live auto désactivé.';
+      return;
+    }
+    var snap0 = captureVideoFrameDataUrl($('#camVideo'), 'stream-live');
+    if (!snap0) { bar.textContent = 'Caméra pas encore prête.'; return; }
+    pendingFiles = [snap0];
+    renderFileTray();
+    this.textContent = '🟢 Flux live auto : ON';
+    bar.textContent = 'Flux caméra live actif — Gwen reçoit l’image courante quand tu parles ou envoies.';
+    liveCamTimer = setInterval(function() {
+      if (busy || !$('#camVideo') || !$('#camVideo').videoWidth) return;
+      var fr = captureVideoFrameDataUrl($('#camVideo'), 'stream-live');
+      if (fr) {
+        pendingFiles = pendingFiles.filter(function(x) { return x.name !== 'stream-live.jpg'; });
+        pendingFiles.push(fr);
+        renderFileTray();
+      }
+    }, 4000);
+  };
+
+  $('#camBtn').onclick = function() {
+    if ($('#camBox').style.display === 'none') openCamera();
+    else closeCamera();
+  };
+  $('#closeCamBtn').onclick = closeCamera;
+
+  $('#snapCamBtn').onclick = function() {
+    var snap = captureVideoFrameDataUrl($('#camVideo'), 'camera-' + new Date().toLocaleTimeString('fr-FR').replace(/:/g, '-'));
+    if (!snap) { bar.textContent = 'Caméra pas encore prête.'; return; }
+    pendingFiles.push(snap);
+    renderFileTray();
+    bar.textContent = 'Photo caméra ajoutée — clique Envoyer ou parle pour que Gwen la voie.';
+  };
+
+  $('#vidBtn').onclick = function() {
+    if ($('#vidBox').style.display !== 'none') {
+      $('#vidBox').style.display = 'none';
+      syncMediaStage();
+      return;
+    }
+    videoInput.click();
+  };
+
+  videoInput.onchange = function() {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    $('#localVideo').src = url;
+    $('#vidBox').style.display = 'flex';
+    syncMediaStage();
+    bar.textContent = 'Vidéo « ' + f.name + ' » chargée.';
+  };
+
+  $('#closeVidBtn').onclick = function() {
+    $('#localVideo').pause();
+    $('#vidBox').style.display = 'none';
+    syncMediaStage();
+  };
+
+  $('#snapFrameBtn').onclick = function() {
+    var v = $('#localVideo');
+    var t = Math.round(v.currentTime || 0);
+    var snap = captureVideoFrameDataUrl(v, 'video-' + t + 's');
+    if (!snap) { bar.textContent = 'Charge ou lis d’abord la vidéo.'; return; }
+    pendingFiles.push(snap);
+    renderFileTray();
+    bar.textContent = 'Image à ' + t + 's extraite.';
+  };
+
+  $('#extractFramesBtn').onclick = async function() {
+    var v = $('#localVideo');
+    if (!v.src) { bar.textContent = 'Charge une vidéo d’abord.'; return; }
+    if (!v.duration || isNaN(v.duration)) {
+      await new Promise(function(r) { v.addEventListener('loadedmetadata', r, { once: true }); });
+    }
+    var dur = v.duration || 4;
+    var times = [0.15, 0.4, 0.65, 0.9].map(function(p) { return Math.min(dur - 0.1, Math.max(0, dur * p)); });
+    var added = 0;
+    for (var i = 0; i < times.length; i++) {
+      v.currentTime = times[i];
+      await new Promise(function(r) { v.addEventListener('seeked', r, { once: true }); });
+      var fr = captureVideoFrameDataUrl(v, 'frame-' + (i + 1) + '-' + Math.round(times[i]) + 's');
+      if (fr) { pendingFiles.push(fr); added++; }
+    }
+    renderFileTray();
+    bar.textContent = added + ' images clés extraites de la vidéo.';
+  };
+
+  /* ==========================================================================
+     IMPORT DE FICHIERS, IMAGES & COLLER D'IMAGES
+     ========================================================================== */
+  function renderFileTray() {
+    fileTray.innerHTML = '';
+    if (!pendingFiles.length) { fileTray.classList.remove('has'); return; }
+    fileTray.classList.add('has');
+    pendingFiles.forEach(function(f, idx) {
+      var chip = document.createElement('div');
+      chip.className = 'fchip';
+      if (f.thumb) {
+        var im = document.createElement('img'); im.src = f.thumb; chip.appendChild(im);
+      }
+      var sp = document.createElement('span');
+      sp.textContent = f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' Ko)';
+      var del = document.createElement('button');
+      del.textContent = '×'; del.title = 'Retirer ce fichier';
+      del.onclick = function() { pendingFiles.splice(idx, 1); renderFileTray(); };
+      chip.append(sp, del);
+      fileTray.appendChild(chip);
+    });
+  }
+
+  function readAsDataUrl(file) {
+    return new Promise(function(resolve, reject) {
+      var rd = new FileReader();
+      rd.onload = function() { resolve(rd.result); };
+      rd.onerror = reject;
+      rd.readAsDataURL(file);
+    });
+  }
+
+  async function processImportedFiles(fileList) {
+    var arr = Array.from(fileList || []);
+    for (var i = 0; i < arr.length; i++) {
+      var file = arr[i];
+      if (file.type && file.type.indexOf('video/') === 0) {
+        var url = URL.createObjectURL(file);
+        $('#localVideo').src = url;
+        $('#vidBox').style.display = 'flex';
+        syncMediaStage();
+        bar.textContent = 'Vidéo « ' + file.name + ' » prête.';
+        continue;
+      }
+      var item = { name: file.name, type: file.type || 'application/octet-stream', size: file.size, content: '', thumb: null, dataUrl: null };
+      try {
+        if (file.type.indexOf('image/') === 0) {
+          item.dataUrl = await readAsDataUrl(file);
+          item.thumb = item.dataUrl;
+          item.content = '[Image importée : ' + file.name + ', type ' + file.type + ', taille ' + Math.round(file.size / 1024) + ' Ko]';
+        } else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+          var buf = await file.arrayBuffer();
+          var raw = new TextDecoder('latin1').decode(buf);
+          var matches = raw.match(/\(([^()\\]{3,})\)/g) || [];
+          var extracted = matches.map(function(m) { return m.slice(1, -1); }).join(' ').replace(/\s+/g, ' ').trim();
+          item.content = extracted.length > 40
+            ? extracted.slice(0, 150000)
+            : '[Fichier PDF : ' + file.name + ' (' + Math.round(file.size / 1024) + ' Ko)]';
+        } else {
+          var txt = await file.text();
+          if (/\u0000/.test(txt.slice(0, 512))) {
+            item.content = '[Fichier binaire : ' + file.name + ', type ' + file.type + ', taille ' + Math.round(file.size / 1024) + ' Ko]';
+          } else {
+            item.content = txt.slice(0, 150000);
+          }
+        }
+      } catch (e) {
+        item.content = '[Fichier importé : ' + file.name + ']';
+      }
+      pendingFiles.push(item);
+    }
+    renderFileTray();
+  }
+
+  $('#attachBtn').onclick = function() { fileInput.click(); };
+  fileInput.onchange = function() { processImportedFiles(this.files); this.value = ''; };
+
+  var dragDepth = 0;
+  window.addEventListener('dragenter', function(e) {
+    if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).indexOf('Files') >= 0) {
+      dragDepth++; $('#dropOverlay').classList.add('show');
+    }
+  });
+  window.addEventListener('dragleave', function() {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) $('#dropOverlay').classList.remove('show');
+  });
+  window.addEventListener('dragover', function(e) { e.preventDefault(); });
+  window.addEventListener('drop', function(e) {
+    e.preventDefault(); dragDepth = 0; $('#dropOverlay').classList.remove('show');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      processImportedFiles(e.dataTransfer.files);
+    }
+  });
+
+  function mkErr(code, msg, status) { var e = new Error(msg || code); e.code = code; e.status = status; return e; }
+  function retryable(e) {
+    if (!e) return false;
+    var c = e.code || '', s = e.status || 0;
+    if (s === 403) return false;
+    if (s === 402 || s === 429 || s === 408 || s >= 500) return true;
+    if (['insufficient_quota', 'insufficient_funds', 'too_many_requests', 'subscription_required', 'nokey',
+        'request_timeout', 'network', 'empty', 'badauth'].indexOf(c) >= 0) return true;
+    if (e.name === 'AbortError') return false;
+    return /HTTP (402|429|5\d\d)|insufficient_funds|fund|credit/i.test(e.message || '');
+  }
+
+  function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 170) + 'px'; }
+  inp.addEventListener('input', function() { grow(); });
+  inp.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+
+  function handleImagePaste(e) {
+    var cd = e.clipboardData;
+    if (!cd || !cd.items) return;
+    var pastedFiles = [];
+    for (var i = 0; i < cd.items.length; i++) {
+      var it = cd.items[i];
+      if (it.kind === 'file') {
+        var f = it.getAsFile();
+        if (f && (f.type.indexOf('image/') === 0 || !f.name)) {
+          var ext = (f.type && f.type.split('/')[1]) ? f.type.split('/')[1].replace('+xml', '') : 'png';
+          var namedFile = f.name ? f : new File([f], 'capture-' + Date.now() + '.' + ext, { type: f.type || 'image/png' });
+          pastedFiles.push(namedFile);
+        }
+      }
+    }
+    if (pastedFiles.length) {
+      e.preventDefault();
+      processImportedFiles(pastedFiles);
+      bar.textContent = 'Image collée (' + pastedFiles.length + ').';
+    }
+  }
+  window.addEventListener('paste', handleImagePaste);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') stopAudio(); });
+
+  function pickKey(prov, model) {
+    var p = provOf(prov);
+    var m = String(model || resolveModel(prov) || '').trim();
+    var useModelSpecific = !!(m && p.modelKeys && Array.isArray(p.modelKeys[m]) && p.modelKeys[m].length);
+    var pool = useModelSpecific ? p.modelKeys[m] : p.keys;
+    if (!pool || !pool.length) throw mkErr('nokey', 'clé API manquante pour ' + (m ? prov + ' (' + m + ')' : prov) + ' (ouvre Réglages)');
+    var k = '';
+    if (useModelSpecific) {
+      if (typeof p.modelRots[m] !== 'number' || isNaN(p.modelRots[m])) p.modelRots[m] = 0;
+      k = pool[p.modelRots[m]++ % pool.length].replace(/^Bearer\s+/i, '').trim();
+    } else {
+      k = pool[p.rot++ % pool.length].replace(/^Bearer\s+/i, '').trim();
+    }
+    persistProv();
+    return k;
+  }
+
+  var FIRST_BYTE_MS = 60000;
+  var IDLE_STREAM_MS = 40000;
+  var MAX_RETRY = 4;
+  var MAX_CONT = 8;
+
+  function sleep(ms, signal) {
+    return new Promise(function(res, rej) {
+      var t = setTimeout(res, ms);
+      if (signal) signal.addEventListener('abort', function() { clearTimeout(t); var e = new Error('abort'); e.name = 'AbortError'; rej(e); }, { once: true });
+    });
+  }
+
+  function getMaxTok(prov) {
+    var v = Math.max(256, parseInt(maxTokEl.value, 10) || 8192);
+    return prov === 'claude' ? Math.min(v, 32000) : Math.min(v, 8192);
+  }
+
+  async function sseFetch(url, init, signal, label, onData) {
+    var ic = new AbortController(), stalled = false, timer = null, reader = null;
+    if (signal) { if (signal.aborted) ic.abort(); else signal.addEventListener('abort', function() { ic.abort(); }, { once: true }); }
+    function arm(ms) { clearTimeout(timer); timer = setTimeout(function() { stalled = true; ic.abort(); }, ms); }
+    try {
+      arm(FIRST_BYTE_MS);
+      var res;
+      try { res = await fetch(url, Object.assign({}, init, { signal: ic.signal })); }
+      catch (e) {
+        if (stalled) throw mkErr('request_timeout', label + ' ne répond pas (délai dépassé)');
+        if (e.name === 'AbortError') throw e;
+        throw mkErr('network', 'réseau injoignable — ' + url);
+      }
+      if (!res.ok) {
+        var txt = ''; try { txt = (await res.text()).slice(0, 260); } catch (e) {}
+        var code = res.status === 402 ? 'insufficient_funds' : res.status === 403 ? 'insufficient_quota' : res.status === 429 ? 'too_many_requests' : res.status === 401 ? 'badauth' : 'http';
+        var er = mkErr(code, 'HTTP ' + res.status + ' sur ' + label + ' — ' + txt, res.status);
+        var ra = parseFloat(res.headers.get('retry-after'));
+        if (ra > 0) er.retryAfter = Math.min(ra * 1000, 20000);
+        throw er;
+      }
+      reader = res.body.getReader();
+      var dec = new TextDecoder(), buf = '';
+      arm(IDLE_STREAM_MS);
+      while (true) {
+        var r;
+        try { r = await reader.read(); }
+        catch (e) {
+          if (stalled) throw mkErr('request_timeout', label + ' ne répond plus (flux interrompu)');
+          if (e.name === 'AbortError') throw e;
+          throw mkErr('network', 'connexion coupée pendant la réponse');
+        }
+        if (r.done) break;
+        arm(IDLE_STREAM_MS);
+        buf += dec.decode(r.value, { stream: true });
+        var lines = buf.split('\n'); buf = lines.pop();
+        for (var i = 0; i < lines.length; i++) {
+          var l = lines[i].trim();
+          if (!l || l.charAt(0) === ':' || l.indexOf('data:') !== 0) continue;
+          if (onData(l.slice(5).trim()) === true) return;
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+      if (reader) { try { reader.cancel(); } catch (e) {} }
+    }
+  }
+
+  function buildOpenAIMessages(sysText, chatMsgs) {
+    return [{ role: 'system', content: sysText }].concat(chatMsgs.map(function(m) {
+      if (m.role === 'user' && Array.isArray(m.images) && m.images.length) {
+        var parts = [{ type: 'text', text: m.content }];
+        m.images.forEach(function(imgUrl) {
+          if (imgUrl) parts.push({ type: 'image_url', image_url: { url: imgUrl } });
+        });
+        return { role: 'user', content: parts };
+      }
+      return { role: m.role, content: m.content };
+    }));
+  }
+
+  async function streamAnthropic(prov, sysText, chatMsgs, onText, signal) {
+    var base = resolveBase(prov);
+    var model = resolveModel(prov);
+    if (!base) throw mkErr('nobase', 'adresse du serveur manquante');
+    if (!model) throw mkErr('nomodel', 'modèle Claude manquant');
+    var url = base + '/messages';
+    var apiKey = pickKey(prov, model);
+    var stop = null;
+
+    await sseFetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: model,
+        system: sysText,
+        messages: chatMsgs.map(function(m) {
+          if (m.role === 'user' && Array.isArray(m.images) && m.images.length) {
+            var blocks = [{ type: 'text', text: m.content }];
+            m.images.forEach(function(du) {
+              var mt = String(du || '').match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+              if (mt) blocks.push({ type: 'image', source: { type: 'base64', media_type: mt[1], data: mt[2] } });
+            });
+            return { role: 'user', content: blocks };
+          }
+          return { role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content };
+        }),
+        max_tokens: getMaxTok(prov),
+        stream: true
+      })
+    }, signal, 'Claude', function(d) {
+      try {
+        var j = JSON.parse(d);
+        if (j.type === 'content_block_delta' && j.delta && j.delta.text) onText(j.delta.text);
+        else if (j.type === 'message_delta' && j.delta && j.delta.stop_reason) stop = j.delta.stop_reason;
+        else if (j.type === 'error') {
+          var et = j.error && j.error.type;
+          throw mkErr('stream_error', 'Claude : ' + (et || 'erreur') + (j.error && j.error.message ? ' — ' + j.error.message : ''), et === 'overloaded_error' ? 529 : et === 'rate_limit_error' ? 429 : 500);
+        }
+      } catch (e) { if (e && e.code === 'stream_error') throw e; }
+    });
+    return stop;
+  }
+
+  async function streamOpenAI(prov, sysText, chatMsgs, onText, signal) {
+    var base = resolveBase(prov);
+    var model = resolveModel(prov);
+    if (!base) throw mkErr('nobase', 'adresse du serveur manquante (réglages)');
+    if (!model) throw mkErr('nomodel', 'modèle manquant (réglages)');
+    var url = base + '/chat/completions';
+    var headers = { 'Content-Type': 'application/json' };
+    if (ENGINES[prov].needKey) headers['Authorization'] = 'Bearer ' + pickKey(prov, model);
+    var stop = null;
+    var payloadMsgs = buildOpenAIMessages(sysText, chatMsgs);
+
+    await sseFetch(url, {
+      method: 'POST', headers: headers,
+      body: JSON.stringify({ model: model, messages: payloadMsgs, stream: true, max_tokens: getMaxTok(prov) })
+    }, signal, prov, function(d) {
+      if (d === '[DONE]') { return true; }
+      try {
+        var j = JSON.parse(d);
+        var ch = j.choices && j.choices[0];
+        var t = ch && ch.delta && ch.delta.content;
+        if (t) onText(t);
+        if (ch && ch.finish_reason) stop = ch.finish_reason;
+      } catch (e) {}
+    });
+    return stop;
+  }
+
+  function isTransient(e, prov) {
+    if (!e) return false;
+    var c = e.code || '', s = e.status || 0;
+    if (s === 403) return false;
+    if (s === 408 || s === 429 || s === 529 || s >= 500) return true;
+    if (['network', 'request_timeout', 'too_many_requests', 'stream_error'].indexOf(c) >= 0) return true;
+    if ((c === 'badauth' || c === 'insufficient_funds') && provOf(prov).keys.length > 1) return true;
+    return false;
+  }
+
+  async function callChat(prov, sysText, chatMsgs, onText, signal) {
+    var produced = '', retries = 0, conts = 0, msgs = chatMsgs;
+    var CONT = 'Continue exactement là où tu t\'es arrêtée, sans répéter ce qui précède.';
+    while (true) {
+      var captured = '';
+      var wrap = function(t) { captured += t; onText(t); };
+      var stop = null;
+      try {
+        stop = (prov === 'claude')
+          ? await streamAnthropic(prov, sysText, msgs, wrap, signal)
+          : await streamOpenAI(prov, sysText, msgs, wrap, signal);
+      } catch (e) {
+        produced += captured;
+        if (e.name === 'AbortError' || signal.aborted) throw e;
+        if (!isTransient(e, prov) || retries >= MAX_RETRY) throw e;
+        retries++;
+        bar.textContent = '⏳ ' + (ENGINES[prov] ? ENGINES[prov].label.split(' ')[0] : prov) + ' instable — tentative ' + retries + '/' + MAX_RETRY + '…';
+        await sleep(e.retryAfter || Math.min(1000 * Math.pow(2, retries), 8000), signal);
+        msgs = produced.trim() ? chatMsgs.concat([{ role: 'assistant', content: produced.replace(/\s+$/, '') }, { role: 'user', content: CONT }]) : chatMsgs;
+        continue;
+      }
+      produced += captured;
+      if ((stop === 'max_tokens' || stop === 'length') && captured.trim() && conts < MAX_CONT) {
+        conts++;
+        msgs = chatMsgs.concat([{ role: 'assistant', content: produced.replace(/\s+$/, '') }, { role: 'user', content: CONT }]);
+        continue;
+      }
+      if (bar.textContent.indexOf('⏳') === 0) bar.textContent = '';
+      return;
+    }
+  }
+
+  async function ping(prov) {
+    var model = resolveModel(prov);
+    var base = resolveBase(prov);
+    if (!base) throw mkErr('nobase', 'adresse du serveur manquante');
+    if (prov === 'claude') {
+      var apiKey = pickKey('claude', model);
+      var url = base + '/messages';
+      var res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({ model: model, messages: [{ role: 'user', content: 'ok' }], max_tokens: 1 })
+      });
+      if (!res.ok) throw mkErr('http', 'HTTP ' + res.status + ' — Claude', res.status);
+      return;
+    }
+    var url = base + '/chat/completions';
+    var headers = { 'Content-Type': 'application/json' };
+    if (ENGINES[prov].needKey) headers['Authorization'] = 'Bearer ' + pickKey(prov, model);
+    var res = await fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({ model: model, messages: [{ role: 'user', content: 'ok' }], max_tokens: 1 })
+    });
+    if (!res.ok) throw mkErr('http', 'HTTP ' + res.status + ' — ' + url, res.status);
+  }
+
+  $('#testBtn').onclick = async function() {
+    bar.textContent = 'test en cours…';
+    var out = [];
+    for (var i = 0; i < FALLBACK.length; i++) {
+      var p = FALLBACK[i];
+      if (!hasAnyKey(p, resolveModel(p))) { out.push(p + ': pas de clé'); continue; }
+      try { await ping(p); out.push(p + ': OK'); }
+      catch (e) { out.push(p + ': ' + (e.message || e.code || 'échec')); }
+    }
+    bar.textContent = out.join('  ·  ');
+    renderUsage();
+  };
+
+  function buildChain(forceClaude) {
+    var chain = [];
+    var selected = engineSel.value || 'groq';
+    if (forceClaude) chain.push('claude');
+    if (selected === 'auto') {
+      var free = FALLBACK.filter(function(p) {
+        return p !== 'claude' && p !== 'custom' && hasAnyKey(p, resolveModel(p));
+      }).sort(function(a, b) { return headroom(b) - headroom(a); });
+      chain = chain.concat(free);
+      if (hasAnyKey('claude', resolveModel('claude')) && chain.indexOf('claude') < 0) chain.push('claude');
+    } else {
+      chain.push(selected);
+      if (fbChk.checked && selected !== 'claude') {
+        FALLBACK.forEach(function(x) {
+          if (chain.indexOf(x) < 0 && hasAnyKey(x, resolveModel(x))) chain.push(x);
+        });
+      }
+    }
+    return chain.filter(function(p, i) { return chain.indexOf(p) === i; });
+  }
+
+  async function send() {
+    if (busy) return;
+    var rawText = inp.value.trim();
+    if (!rawText && !pendingFiles.length) return;
+    var text = rawText || (pendingFiles.length === 1 ? 'Analyse ce média : ' + pendingFiles[0].name : 'Analyse ces médias joints.');
+    var forceClaude = /^\/claude\b/i.test(text);
+    if (forceClaude) text = text.replace(/^\/claude[\s,:-]*/i, '').trim();
+    if (!text && !pendingFiles.length) return;
+
+    var switched = applyDynamicModelSwitch(text);
+
+    var attached = pendingFiles.slice();
+    pendingFiles = [];
+    renderFileTray();
+
+    var imgDataUrls = [];
+    var aiPrompt = text;
+    if (attached.length) {
+      var filesBlock = attached.map(function(f) {
+        if (f.dataUrl) imgDataUrls.push(f.dataUrl);
+        return '\n--- FICHIER / IMAGE : ' + f.name + ' ---\n' + f.content + '\n--- FIN ---';
+      }).join('\n');
+      aiPrompt = text + '\n' + filesBlock;
+    }
+
+    inp.value = ''; grow(); stopAudio(); pauseMicForTts(); banner.style.display = 'none'; bar.textContent = '';
+    cur.msgs.push({
+      role: 'user',
+      content: aiPrompt,
+      display: text,
+      files: attached.map(function(f) { return { name: f.name }; }),
+      images: imgDataUrls
+    });
+    if (cur.title === 'Nouvelle conversation') { cur.title = (text || attached[0].name).slice(0, 44); drawConvs(); }
+    bubble('user', text, false, attached); persist();
+
+    busy = true; sendB.disabled = true; stopB.style.display = 'flex';
+    $('#statusSub').textContent = 'réfléchit…';
+    var out = '', wrote = false, cut = false, lastErr = null, b = null, sig = null;
+    try {
+      ctrl = new AbortController(); sig = ctrl.signal;
+      b = bubble('assistant', '');
+      b.innerHTML = '<div class="typing"><i></i><i></i><i></i></div>';
+      var onText = function(t) { if (sig.aborted) return; wrote = true; out += t; b.innerHTML = fmt(out); toBottom(); };
+
+      var switchNote = switched
+        ? '\n[Action système effectuée : le fournisseur/modèle actif est désormais "' + switched.prov + ' · ' + switched.model + '". Confirme-le brièvement avec ta répartie.]'
+        : '';
+      var contextInfo = (lastWeatherSummary ? '\nContexte local : ' + lastWeatherSummary : '') + switchNote;
+      var sys = PERSONA + contextInfo + (sysEl.value.trim() ? '\n\n' + sysEl.value.trim() : '');
+      var hist = +histEl.value || 0;
+      var keep = (hist > 0 ? cur.msgs.slice(-hist) : cur.msgs.slice(-1)).map(function(m) {
+        return { role: m.role, content: m.content, images: m.images || [] };
+      });
+      while (keep.length && keep[0].role !== 'user') keep.shift();
+
+      var chain = buildChain(forceClaude);
+
+      for (var i = 0; i < chain.length; i++) {
+        var prov = chain[i];
+        var mForProv = resolveModel(prov);
+        if (ENGINES[prov] && ENGINES[prov].needKey && !hasAnyKey(prov, mForProv)) {
+          lastErr = mkErr('nokey', 'Clé API manquante pour ' + prov + ' (' + (mForProv || 'modèle') + '). Ouvre Réglages pour coller ta clé.');
+          continue;
+        }
+        try {
+          await callChat(prov, sys, keep, onText, sig);
+          if (sig.aborted) break;
+          if (out.trim()) { bump(prov); lastErr = null; break; }
+          if (i === chain.length - 1) throw mkErr('empty', '(pas de réponse)');
+        } catch (e) {
+          lastErr = e;
+          if (e.name === 'AbortError' || sig.aborted) break;
+          if (wrote) { cut = true; break; }
+          if (!retryable(e)) break;
+        }
+      }
+      renderUsage();
+
+      if (sig.aborted && out.trim()) {
+        b.innerHTML = fmt(out + '\n\n_[interrompu]_');
+        cur.msgs.push({ role: 'assistant', content: out }); persist();
+      } else if (out.trim()) {
+        var shown = out;
+        if (cut && lastErr) shown += '\n\n_[réponse interrompue : ' + (lastErr.message || 'connexion perdue') + ' — redemande « continue »]_';
+        b.innerHTML = fmt(shown);
+        cur.msgs.push({ role: 'assistant', content: out }); persist();
+
+        var afterSpeak = function() {
+          if (siriArmed && !busy) {
+            setAwake(false);
+            updateSiriUI();
+            if (activeVoiceMode === 'native') safeStartSpeechRec();
+            else if (activeVoiceMode === 'whisper') fbStartSegment();
+          }
+        };
+        if (!cut) {
+          if (ttsOn) speak(out, afterSpeak);
+          else afterSpeak();
+        }
+      } else if (lastErr) {
+        var msg = lastErr.message || String(lastErr);
+        var quotaHint = (lastErr.status === 403 || /insufficient_user_quota|quota/i.test(msg))
+          ? ' — Solde/quota insuffisant sur ce fournisseur : recharge le crédit ou switch sur Groq/Venice/Gemini.'
+          : '';
+        b.textContent = 'Erreur : ' + msg + quotaHint;
+        bar.textContent = 'Ouvre Réglages pour vérifier ta clé API, ton quota ou le nom du modèle.';
+        banner.textContent = msg + quotaHint; banner.style.display = 'block';
+        dot.classList.add('err'); authTxt.textContent = 'quota / réglage';
+      }
+    } catch (fatal) {
+      try { if (b && !out.trim()) b.textContent = 'Erreur : ' + (fatal && fatal.message ? fatal.message : fatal); } catch (e2) {}
+    } finally {
+      busy = false; sendB.disabled = false; stopB.style.display = 'none'; ctrl = null;
+      $('#statusSub').textContent = 'en ligne · prête à t\'aider';
+      if (document.visibilityState === 'visible') inp.focus();
+      if (siriArmed && !ttsSpeakingNow()) {
+        updateSiriUI();
+        if (activeVoiceMode === 'native') safeStartSpeechRec();
+        else if (activeVoiceMode === 'whisper') fbStartSegment();
+      }
+    }
+  }
+  sendB.onclick = send;
+  stopB.onclick = function() { if (ctrl) ctrl.abort(); stopAudio(); };
+
+  Object.keys(ENGINES).forEach(function(k) { var o = document.createElement('option'); o.value = k; o.textContent = ENGINES[k].label; engineSel.appendChild(o); });
+  var _prevSelectedProv = engineSel.value || 'groq';
+  engineSel.addEventListener('pointerdown', function() { _prevSelectedProv = engineSel.value || 'groq'; });
+  engineSel.addEventListener('focus', function() { _prevSelectedProv = engineSel.value || 'groq'; });
+
+  engineSel.onchange = function() {
+    var nextProv = engineSel.value;
+    if (_prevSelectedProv && _prevSelectedProv !== nextProv && _prevSelectedProv !== 'auto') {
+      var prevP = provOf(_prevSelectedProv);
+      var prevDef = (ENGINES[_prevSelectedProv] && ENGINES[_prevSelectedProv].model) || '';
+      var prevVal = String(modelTxtIn.value || '').trim() || prevP.model || prevDef;
+      if (_prevSelectedProv === 'groq' && prevVal === 'gpt-oss-120b') prevVal = 'openai/gpt-oss-120b';
+      prevP.model = prevVal;
+      persistProv();
+    }
+    _prevSelectedProv = nextProv;
+    engineChange();
+    persistCfg();
+  };
+
+  keysEl.oninput = saveProvFrom;
+  keysEl.onchange = saveProvFrom;
+  baseEl.oninput = function() { previewUrl(); saveProvFrom(); };
+  baseEl.onchange = saveProvFrom;
+  modelTxtIn.oninput = function() { saveProvFrom(); };
+  modelTxtIn.onchange = function() { saveProvFrom(); persistCfg(); };
+  voiceSel.onchange = function() { persistCfg(); };
+  if (voiceEngineSel) voiceEngineSel.onchange = function() { persistCfg(); };
+  sysEl.onchange = persistCfg;
+  fbChk.onchange = persistCfg;
+  maxTokEl.onchange = persistCfg; histEl.onchange = persistCfg;
+
+  $('#cfgBtn').onclick = function() {
+    paletteModal.classList.remove('open');
+    cfg.classList.toggle('open');
+    renderUsage();
+  };
+  $('#closeCfg').onclick = function() { cfg.classList.remove('open'); };
+
+  $('#paletteBtn').onclick = function() {
+    cfg.classList.remove('open');
+    paletteModal.classList.toggle('open');
+  };
+  $('#openPalFromCfg').onclick = function() {
+    cfg.classList.remove('open');
+    paletteModal.classList.add('open');
+  };
+  $('#closePalette').onclick = function() { paletteModal.classList.remove('open'); };
+
+  $('#newBtn').onclick = function() { newConv(); };
+  $('#burger').onclick = function() { side.classList.toggle('open'); };
+  document.querySelectorAll('.prompt-card').forEach(function(c) {
+    c.onclick = function() { inp.value = this.getAttribute('data-q'); grow(); send(); };
+  });
+
+  document.addEventListener('click', function(e) {
+    if (cfg.classList.contains('open') && !cfg.contains(e.target) && !$('#cfgBtn').contains(e.target) && !$('#openPalFromCfg').contains(e.target)) {
+      cfg.classList.remove('open');
+    }
+    if (paletteModal.classList.contains('open') && !paletteModal.contains(e.target) && !$('#paletteBtn').contains(e.target) && !$('#openPalFromCfg').contains(e.target)) {
+      paletteModal.classList.remove('open');
+    }
+  });
+
+  function restore() {
+    try {
+      var oldProv = localStorage.getItem('gwen.prov8') || localStorage.getItem('gwen.prov');
+      var rawProv = localStorage.getItem(K.prov) || oldProv || '{}';
+      PROV = JSON.parse(rawProv) || {};
+      if (typeof PROV !== 'object' || Array.isArray(PROV)) PROV = {};
+    } catch (e) { PROV = {}; }
+    try {
+      var oldCfgFallback = localStorage.getItem('gwen.cfg9') || localStorage.getItem('gwen.cfg8') || localStorage.getItem('gwen.cfg7');
+      var rawCfg = localStorage.getItem(K.cfg) || oldCfgFallback || '{}';
+      var c = JSON.parse(rawCfg) || {};
+      if (c.e && ENGINES[c.e]) {
+        engineSel.value = c.e;
+      } else {
+        engineSel.value = 'groq';
+      }
+      if (c.ve && voiceEngineSel) voiceEngineSel.value = c.ve;
+      if (c.s) sysEl.value = c.s;
+      if (typeof c.t === 'boolean') ttsOn = c.t;
+      if (typeof c.fb === 'boolean') fbChk.checked = c.fb;
+      else fbChk.checked = false;
+      if (c.mt && c.mtv === 2) maxTokEl.value = c.mt;
+      if (typeof c.hn === 'number') histEl.value = c.hn;
+      if (c.d) setDarkMode(true);
+      if (c.c1) $('#col1').value = c.c1;
+      if (c.c2) $('#col2').value = c.c2;
+      if (c.c3) $('#col3').value = c.c3;
+      if (typeof c.u3 === 'boolean') $('#useCol3').checked = c.u3;
+      if (typeof c.ang === 'number') $('#gradAngle').value = c.ang;
+      if (c.rate) { $('#ttsRate').value = c.rate; $('#rateVal').textContent = c.rate + 'x'; }
+      if (c.city) $('#cityIn').value = c.city;
+      if (c.sil !== undefined) {
+        var parsedSil = parseFloat(c.sil);
+        if (isNaN(parsedSil)) parsedSil = 1.0;
+        var safeSil = Math.min(1.4, Math.max(0.8, Math.round(parsedSil * 10) / 10));
+        $('#silenceSec').value = safeSil.toFixed(1);
+        $('#silVal').textContent = safeSil.toFixed(1) + 's';
+      }
+      if (c.v) voiceSel.dataset.saved = c.v;
+    } catch (e) { engineSel.value = 'groq'; fbChk.checked = false; }
+    try {
+      convs = JSON.parse(localStorage.getItem(K.c) || '[]');
+      if (!Array.isArray(convs)) convs = [];
+    } catch (e) { convs = []; }
+    Object.keys(ENGINES).forEach(function(k) { if (k !== 'auto') provOf(k); });
+    if (!engineSel.value || !ENGINES[engineSel.value]) engineSel.value = 'groq';
+    if (!maxTokEl.value) maxTokEl.value = 8192;
+    if (histEl.value === '') histEl.value = 12;
+    syncGradientInputs();
+    engineChange();
+    populateVoices();
+    syncTts();
+    renderUsage();
+    persistCfg();
+    if (!convs.length) newConv(true); else openConv(localStorage.getItem(K.cur) || convs[0].id);
+  }
+
+  restore();
+  authTxt.textContent = 'local & prêt';
+})();
+</script>
+</body>
+</html>
