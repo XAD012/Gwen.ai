@@ -1,2 +1,2 @@
 # Gwen.ai
-Trop long a expliquer
+Trop long
